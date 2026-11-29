@@ -1,4 +1,4 @@
-// Funciones para mostrar datos con formato argentino.
+// Funciones para mostrar datos con formato argentino
 
 export function formatearPrecio(numero) {
   return '$ ' + numero.toLocaleString('es-AR');

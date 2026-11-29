@@ -1,10 +1,10 @@
 // Validaciones que se usan en varios formularios
-// Son funciones puras que reciben un texto y devuelven true o false
+// funciones puras que reciben un texto y devuelven true o false
 
 // El mismo formato de email que pide el modelo Usuario del backend
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// true si el texto tiene forma de email (algo@algo.algo)
+// true si el texto tiene forma de email
 export function esEmailValido(texto) {
   return FORMATO_EMAIL.test(texto.trim());
 }
@@ -18,7 +18,7 @@ export function esEnteroDesde(texto, desde) {
   return Number.isInteger(numero) && numero >= desde;
 }
 
-// true si el texto es un número (puede tener decimales) mayor o igual a 0
+// true si el texto es un número mayor o igual a 0, puede ser decimal
 export function esNumeroDesdeCero(texto) {
   if (texto.trim() === '') {
     return false;
@@ -88,4 +88,4 @@ export function erroresDeRegistro(datos) {
 // true si el objeto de errores tiene al menos un campo con error.
 export function hayErrores(errores) {
   return Object.keys(errores).length > 0;
-}
+}

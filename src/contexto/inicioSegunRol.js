@@ -1,4 +1,4 @@
-// Pantalla a la que va cada rol después del login.
+// Pantalla a la que va cada rol después de loguearse
 export function inicioSegunRol(rol) {
   if (rol === 'cliente') {
     return '/armar';
