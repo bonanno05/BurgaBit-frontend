@@ -3,6 +3,12 @@ const URL_BACKEND = import.meta.env.VITE_URL_BACKEND;
 // Hace un pedido al backend y devuelve los datos de la respuesta.
 // Si algo sale mal, lanza un Error con un mensaje para mostrarle al usuario.
 export async function pedirAlBackend(ruta, metodo, cuerpo, token) {
+
+  // Sin la variable de entorno, el pedido saldría a cualquier lado
+  if (URL_BACKEND === undefined || URL_BACKEND === '') {
+    throw new Error('Falta la dirección del backend: creá el archivo .env con VITE_URL_BACKEND (ver el README).');
+  }
+
   const opciones = {
     method: metodo,
     headers: {

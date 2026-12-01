@@ -67,6 +67,10 @@ function Login() {
 
         <h2>Iniciar sesión</h2>
 
+        {/* Si la sesión se cerró sola, se explica acá */}
+        {sesion.avisoSesion !== '' && <p className="aviso">{sesion.avisoSesion}</p>}
+
+
         <form onSubmit={enviarFormulario} noValidate>
           <label htmlFor="email">Email</label>
           <input id="email" type="email" autoComplete="email" value={email} onChange={cambiarEmail} aria-invalid={errores.email !== undefined} aria-describedby="error-email" />

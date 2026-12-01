@@ -27,8 +27,14 @@ Sin sesión se ve una pantalla de bienvenida. Si alguien entra a una sección qu
 | [React Router 8](https://reactrouter.com) (`react-router`) | Rutas de la SPA, rutas protegidas por rol, navegación (`NavLink`, `Navigate`, `useNavigate`) |
 | [Vite 8](https://vite.dev) | Servidor de desarrollo, build de producción y variables de entorno |
 | [ESLint](https://eslint.org) con `eslint-plugin-react-hooks` y `eslint-plugin-react-refresh` | Revisión del código (reglas de los hooks) |
+| [`@vitejs/plugin-react`](https://github.com/vitejs/vite-plugin-react) | Plugin de Vite para React: traduce el JSX a JavaScript y actualiza la página al guardar |
+| [`@eslint/js`](https://eslint.org) | Reglas recomendadas de JavaScript que usa ESLint |
+| [`globals`](https://github.com/sindresorhus/globals) | Le avisa a ESLint qué variables existen en el navegador (`window`, `localStorage`, `fetch`) |
+| `@types/react`, `@types/react-dom` | Descripciones de React que usa el editor (VS Code) para autocompletar y mostrar ayuda |
 
-- **Estilos:** CSS propio en `src/index.css` (sin librerías), pensado primero para celular y adaptado a pantallas anchas con `@media`.
+Las tres primeras (`react`, `react-dom`, `react-router`) son las únicas que se publican con la app; las demás son herramientas de desarrollo (`devDependencies`).
+
+- **Estilos:** CSS propio en `src/index.css` (sin librerías), pensado primero para celular y adaptado a pantallas anchas con `@media`. La fuente de los títulos (Lilita One) se carga desde Google Fonts.
 - **Pedidos HTTP:** `fetch` nativo del navegador, centralizado en `src/servicios/api.js`.
 - **Sesión:** el JWT que devuelve el backend se guarda en `localStorage` y se comparte con un contexto de React.
 
@@ -72,6 +78,11 @@ y abrir http://localhost:5173.
 | `VITE_URL_BACKEND` | `https://burgabit.onrender.com/api` | Dirección de la API. Para usar el backend corriendo en la misma compu: `http://localhost:4000/api` |
 
 Vite escribe el valor dentro del código al hacer el build, así que **no es un secreto** y cualquiera lo puede ver. En el frontend no van claves ni contraseñas.
+
+## Cómo probar cada rol
+
+- **Cliente:** crear una cuenta desde «Registrate» en la pantalla de inicio de sesión.
+- **Cocinero y administrador:** estas cuentas solo las puede crear un administrador (pantalla **Usuarios**). Para la corrección, las cuentas de prueba se le pasan al docente junto con el enlace del repositorio.
 
 ## Estructura de carpetas
 

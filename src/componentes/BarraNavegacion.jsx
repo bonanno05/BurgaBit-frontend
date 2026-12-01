@@ -40,7 +40,7 @@ function BarraNavegacion() {
         )}
       </div>
 
-      <button type="button" className="barra-salir" onClick={sesion.cerrarSesion}>
+      <button type="button" className="barra-salir" onClick={function () { sesion.cerrarSesion(); }} >
         Cerrar sesión
       </button>
     </nav>

@@ -17,8 +17,12 @@ export function usePedidoConSesion() {
       const tokenInvalido = fallo.status === 401;
       const cuentaDesactivada = fallo.status === 403 && fallo.message === 'Usuario desactivado.';
 
-      if (tokenInvalido || cuentaDesactivada) {
-        cerrarSesion();
+      if (tokenInvalido) {
+        cerrarSesion('Tu sesión venció. Ingresá de nuevo.');
+      }
+      
+      if (cuentaDesactivada) {
+        cerrarSesion('Tu cuenta está desactivada. Consultá con el administrador.');
       }
 
       throw fallo;
