@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
 import TarjetaPedido from '../componentes/TarjetaPedido';
 import Cargando from '../componentes/Cargando';
@@ -22,7 +22,7 @@ function Cocina() {
   const [idCambiando, setIdCambiando] = useState('');
   const [actualizando, setActualizando] = useState(false);
 
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   // Botón "Actualizar": vuelve a pedir la lista para ver los pedidos nuevos.
   async function actualizar() {
@@ -38,7 +38,7 @@ function Cocina() {
     setIdCambiando(id);
 
     try {
-      const actualizado = await pedirConSesion('/cocinero/' + id, 'PATCH', cuerpo);
+      const actualizado = await peticionConSesion('/cocinero/' + id, 'PATCH', cuerpo);
       const nuevoEstado = actualizado.estado;
 
       // Se le pasa una función a setDatos: React le da la lista más nueva. Así, si se tocaron

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { usePedidoConSesion } from './usePedidoConSesion';
+import { usePeticionConSesion } from './usePeticionConSesion';
 
 // Hook propio: pide una lista al backend al abrir la página y devuelve todo lo que la página
 // necesita para mostrarla. Antes, cada página repetía estos tres estados y el useEffect.
@@ -15,12 +15,12 @@ export function useCargarDatos(ruta) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   // useCallback: la misma función entre dibujos, así el useEffect de abajo no se repite sin parar.
   const recargar = useCallback(async function () {
     try {
-      const respuesta = await pedirConSesion(ruta, 'GET');
+      const respuesta = await peticionConSesion(ruta, 'GET');
       setDatos(respuesta);
       setError('');
     } catch (fallo) {
@@ -28,7 +28,7 @@ export function useCargarDatos(ruta) {
     } finally {
       setCargando(false);
     }
-  }, [pedirConSesion, ruta]);
+  }, [peticionConSesion, ruta]);
 
   // Al abrir la página se pide la lista por primera vez.
   // Va dentro de una función async, como en las páginas: los estados cambian recién

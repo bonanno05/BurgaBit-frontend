@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { esEnteroDesde } from '../utilidades/validaciones';
 
 // Formulario para crear una categoría (props.categoria es null) o para editarla (props.categoria es la categoría).
@@ -25,7 +25,7 @@ function FormularioCategoria(props) {
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   // true si otra categoría (no la que se edita) ya usa ese nombre.
   function nombreRepetido(nombreLimpio) {
@@ -81,9 +81,9 @@ function FormularioCategoria(props) {
     try {
       let datos;
       if (editando) {
-        datos = await pedirConSesion('/categorias/' + props.categoria._id, 'PATCH', cuerpo);
+        datos = await peticionConSesion('/categorias/' + props.categoria._id, 'PATCH', cuerpo);
       } else {
-        datos = await pedirConSesion('/categorias', 'POST', cuerpo);
+        datos = await peticionConSesion('/categorias', 'POST', cuerpo);
         setNombre('');
         setPaso('');
         setMinimo('');

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import TarjetaPedido from '../componentes/TarjetaPedido';
 import HistorialEstados from '../componentes/HistorialEstados';
 import { normalizarTexto, personaCoincide } from '../utilidades/busqueda';
@@ -51,7 +51,7 @@ function AdminPedidos() {
   const [busqueda, setBusqueda] = useState('');
   // El período elegido arranca en "Hoy", porque un local trabaja por día.
   const [periodo, setPeriodo] = useState('hoy');
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   // Los pedidos se piden recién cuando el admin toca "Buscar" (no al abrir la pantalla).
   async function buscar() {
@@ -66,7 +66,7 @@ function AdminPedidos() {
     setCargando(true);
 
     try {
-      const datos = await pedirConSesion(ruta, 'GET');
+      const datos = await peticionConSesion(ruta, 'GET');
       setPedidos(datos);
       setBuscado(true);
     } catch (fallo) {
@@ -99,7 +99,7 @@ function AdminPedidos() {
     setCargandoDetalle(true);
 
     try {
-      const datos = await pedirConSesion('/admin/' + id, 'GET');
+      const datos = await peticionConSesion('/admin/' + id, 'GET');
       setDetalle(datos);
     } catch (fallo) {
       setError(fallo.message);

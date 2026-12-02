@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
 import { formatearPrecio } from '../utilidades/formato';
 import SelectorIngrediente from '../componentes/SelectorIngrediente';
@@ -16,7 +16,7 @@ import AvisoDemora from '../componentes/AvisoDemora';
 const MAXIMO_POR_INGREDIENTE = 3;
 
 function ArmarHamburguesa() {
-  // El menú: las categorías (los pasos) y los ingredientes disponibles. Los dos pedidos salen al mismo tiempo.
+  // El menú: las categorías (los pasos) y los ingredientes disponibles. Las dos peticiones salen al mismo tiempo.
   const cargaCategorias = useCargarDatos('/categorias');
   const cargaIngredientes = useCargarDatos('/ingredientes/menu');
   const categorias = cargaCategorias.datos;
@@ -29,7 +29,7 @@ function ArmarHamburguesa() {
   const [productos, setProductos] = useState(function () {
     return leerPedidoGuardado(sesion.idUsuario);
   });
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
   const [enviando, setEnviando] = useState(false);
   const [errorPedido, setErrorPedido] = useState('');
   // true: se ve el armador paso a paso. false: se ve la pantalla de "hamburguesa agregada".
@@ -221,7 +221,7 @@ function ArmarHamburguesa() {
     setEnviando(true);
     setErrorPedido('');
     try {
-      await pedirConSesion('/cliente', 'POST', armarCuerpoDelPedido());
+      await peticionConSesion('/cliente', 'POST', armarCuerpoDelPedido());
       // El pedido ya está en el backend, lo guardado en el navegador se borra.
       borrarPedidoGuardado(sesion.idUsuario);
       navegar('/mis-pedidos', { state: { pedidoConfirmado: true } });

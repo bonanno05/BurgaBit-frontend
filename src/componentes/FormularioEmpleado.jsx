@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 
 // Formulario del admin para crear una cuenta de cocinero o de administrador.
 // El mail no se escribe: lo arma el backend con nombre + apellido + un número (ej.: juanperez123@burgabit.com).
@@ -12,7 +12,7 @@ function FormularioEmpleado(props) {
   const [mailCreado, setMailCreado] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   async function crearCuenta(evento) {
     evento.preventDefault();
@@ -40,7 +40,7 @@ function FormularioEmpleado(props) {
 
     setEnviando(true);
     try {
-      const datos = await pedirConSesion(ruta, 'POST', {
+      const datos = await peticionConSesion(ruta, 'POST', {
         nombre: nombre.trim(),
         apellido: apellido.trim(),
         password: password,

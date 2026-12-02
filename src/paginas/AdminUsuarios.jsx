@@ -1,6 +1,6 @@
 import { useState, useContext } from 'react';
 import { SesionContexto } from '../contexto/SesionContexto';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
 import FormularioEmpleado from '../componentes/FormularioEmpleado';
 import Cargando from '../componentes/Cargando';
@@ -34,7 +34,7 @@ function AdminUsuarios() {
   const [busqueda, setBusqueda] = useState('');
   const [rolElegido, setRolElegido] = useState('');
   const sesion = useContext(SesionContexto);
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   // Activa o desactiva una cuenta (el backend la da vuelta: si estaba activa la desactiva y al revés).
   async function cambiarActivo(usuario) {
@@ -51,7 +51,7 @@ function AdminUsuarios() {
     setIdCambiando(usuario._id);
 
     try {
-      await pedirConSesion('/admin/usuario/' + usuario._id, 'PATCH');
+      await peticionConSesion('/admin/usuario/' + usuario._id, 'PATCH');
 
       // La respuesta solo trae un mensaje: se da vuelta isActivo en la copia local.
       // Con una función, React le pasa la lista más nueva (por si cambió mientras se esperaba).

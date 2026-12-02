@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
 import { formatearPrecio } from '../utilidades/formato';
 import FormularioIngrediente from '../componentes/FormularioIngrediente';
@@ -8,7 +8,7 @@ import ErrorConReintento from '../componentes/ErrorConReintento';
 
 function AdminIngredientes() {
   // Todos los ingredientes (también los no disponibles) y las categorías.
-  // Son dos hooks: los dos pedidos salen al mismo tiempo, como con Promise.all.
+  // Son dos hooks: las dos peticiones salen al mismo tiempo, como con Promise.all.
   const cargaIngredientes = useCargarDatos('/ingredientes');
   const cargaCategorias = useCargarDatos('/categorias');
   const ingredientes = cargaIngredientes.datos;
@@ -18,7 +18,7 @@ function AdminIngredientes() {
   const [idEditando, setIdEditando] = useState('');
   const [idCambiando, setIdCambiando] = useState('');
 
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   function ingredienteGuardado(mensaje) {
     setError('');
@@ -44,7 +44,7 @@ function AdminIngredientes() {
     setIdCambiando(id);
 
     try {
-      const datos = await pedirConSesion(ruta, metodo, cuerpo);
+      const datos = await peticionConSesion(ruta, metodo, cuerpo);
       setAviso(datos.msg);
       await cargaIngredientes.recargar();
     } catch (fallo) {

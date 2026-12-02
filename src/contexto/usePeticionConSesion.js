@@ -1,17 +1,17 @@
 import { useContext, useCallback } from 'react';
 import { SesionContexto } from './SesionContexto';
-import { pedirAlBackend } from '../servicios/api';
+import { peticionAlBackend } from '../servicios/api';
 
 // Hook propio: devuelve una función para pedir al backend con el token de la sesión.
 // Si el backend dice que la sesión ya no sirve, la cierra (y el router manda al login).
-export function usePedidoConSesion() {
+export function usePeticionConSesion() {
   const sesion = useContext(SesionContexto);
   const token = sesion.token;
   const cerrarSesion = sesion.cerrarSesion;
 
-  const pedirConSesion = useCallback(async function (ruta, metodo, cuerpo) {
+  const peticionConSesion = useCallback(async function (ruta, metodo, cuerpo) {
     try {
-      const datos = await pedirAlBackend(ruta, metodo, cuerpo, token);
+      const datos = await peticionAlBackend(ruta, metodo, cuerpo, token);
       return datos;
     } catch (fallo) {
       const tokenInvalido = fallo.status === 401;
@@ -20,7 +20,7 @@ export function usePedidoConSesion() {
       if (tokenInvalido) {
         cerrarSesion('Tu sesión venció. Ingresá de nuevo.');
       }
-      
+
       if (cuentaDesactivada) {
         cerrarSesion('Tu cuenta está desactivada. Consultá con el administrador.');
       }
@@ -29,5 +29,5 @@ export function usePedidoConSesion() {
     }
   }, [token, cerrarSesion]);
 
-  return pedirConSesion;
+  return peticionConSesion;
 }

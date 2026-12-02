@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 // Aviso que aparece solo si una espera dura más de 3 segundos.
 // El backend está en el plan gratis de Render: se apaga cuando nadie lo usa
-// y el primer pedido lo tiene que "despertar", lo que puede tardar hasta un minuto.
+// y la primera petición lo tiene que "despertar", lo que puede tardar hasta un minuto.
 // Si la respuesta llega rápido, el aviso nunca se ve.
 function AvisoDemora() {
   const [tardando, setTardando] = useState(false);

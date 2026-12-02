@@ -38,7 +38,7 @@ function buscarTokenGuardado() {
     return null;
   }
 
-  
+
   // Un rol que no existe solo puede venir de un token modificado a mano y no sirve
   if (ROLES_VALIDOS.includes(datos.rol) === false) {
     localStorage.removeItem('token');

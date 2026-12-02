@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
 import TarjetaPedido from '../componentes/TarjetaPedido';
 import hamburguesaCerca from '../assets/hamburguesa-cerca.webp';
@@ -22,7 +22,7 @@ function MisPedidos() {
   }
   const [avisoConfirmado, setAvisoConfirmado] = useState(vieneDeConfirmar);
 
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
   const navegar = useNavigate();
 
   // El aviso ya quedó guardado en avisoConfirmado: se borra el state de la dirección.
@@ -44,7 +44,7 @@ function MisPedidos() {
     setIdCancelando(id);
 
     try {
-      const pedidoActualizado = await pedirConSesion('/cliente/' + id + '/cancelar', 'PATCH');
+      const pedidoActualizado = await peticionConSesion('/cliente/' + id + '/cancelar', 'PATCH');
 
       // Se le pasa una función: React le da la lista más nueva (por si cambió mientras se esperaba).
       carga.setDatos(function (anteriores) {

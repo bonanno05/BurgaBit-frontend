@@ -6,7 +6,7 @@ export function normalizarTexto(texto) {
 
 // true si un usuario o el cliente de un pedido tiene lo buscado
 // en su nombre, apellido o email. textoBuscado tiene que llegar ya normalizado.
-// Si no hay búsqueda, coincide siempre. 
+// Si no hay búsqueda, coincide siempre.
 // un pedido donde el cliente se borró de la base llega null, no coincide con ninguna búsqueda.
 export function personaCoincide(persona, textoBuscado) {
   if (textoBuscado === '') {

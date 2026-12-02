@@ -35,7 +35,7 @@ Sin sesión se ve una pantalla de bienvenida. Si alguien entra a una sección qu
 Las tres primeras (`react`, `react-dom`, `react-router`) son las únicas que se publican con la app; las demás son herramientas de desarrollo (`devDependencies`).
 
 - **Estilos:** CSS propio en `src/index.css` (sin librerías), pensado primero para celular y adaptado a pantallas anchas con `@media`. La fuente de los títulos (Lilita One) se carga desde Google Fonts.
-- **Pedidos HTTP:** `fetch` nativo del navegador, centralizado en `src/servicios/api.js`.
+- **Peticiones HTTP:** `fetch` nativo del navegador, centralizado en `src/servicios/api.js`.
 - **Sesión:** el JWT que devuelve el backend se guarda en `localStorage` y se comparte con un contexto de React.
 
 ## Cómo correrlo en tu compu
@@ -126,11 +126,11 @@ BurgaBit-frontend/
     ├── contexto/              Sesión compartida y hooks propios
     │   ├── SesionContexto.js       El contexto de React
     │   ├── SesionProveedor.jsx     Guarda el token, lee el rol del JWT, guardar/cerrar sesión
-    │   ├── usePedidoConSesion.js   Hook: pedidos con token; cierra la sesión si el backend responde 401
+    │   ├── usePeticionConSesion.js Hook: peticiones con token; cierra la sesión (con aviso) si el token venció o la cuenta está desactivada
     │   ├── useCargarDatos.js       Hook: carga una lista al abrir la pantalla (datos, cargando, error, recargar)
     │   └── inicioSegunRol.js       Pantalla de inicio de cada rol
     ├── servicios/             Comunicación con el backend
-    │   ├── api.js                  pedirAlBackend: fetch, token, errores en español
+    │   ├── api.js                  peticionAlBackend: fetch, token, errores en español
     │   └── authServicio.js         Login y registro
     └── utilidades/            Funciones comunes (sin React)
         ├── formato.js              Precios y fechas en formato argentino

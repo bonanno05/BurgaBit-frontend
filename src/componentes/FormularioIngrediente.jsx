@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePedidoConSesion } from '../contexto/usePedidoConSesion';
+import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { esEnteroDesde, esNumeroDesdeCero } from '../utilidades/validaciones';
 
 // Formulario para crear un ingrediente (props.ingrediente es null) o para editarlo.
@@ -24,7 +24,7 @@ function FormularioIngrediente(props) {
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const pedirConSesion = usePedidoConSesion();
+  const peticionConSesion = usePeticionConSesion();
 
   // true si otro ingrediente (no el que se edita) ya usa ese nombre.
   function nombreRepetido(nombreLimpio) {
@@ -69,13 +69,13 @@ function FormularioIngrediente(props) {
     try {
       let datos;
       if (editando) {
-        datos = await pedirConSesion('/ingredientes/' + props.ingrediente._id, 'PATCH', {
+        datos = await peticionConSesion('/ingredientes/' + props.ingrediente._id, 'PATCH', {
           nombre: nombreLimpio,
           precio: Number(precio),
           cantidad: Number(cantidad),
         });
       } else {
-        datos = await pedirConSesion('/ingredientes', 'POST', {
+        datos = await peticionConSesion('/ingredientes', 'POST', {
           nombre: nombreLimpio,
           precio: Number(precio),
           cantidad: Number(cantidad),
