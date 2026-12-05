@@ -36,6 +36,48 @@ function ArmarHamburguesa() {
   const [armando, setArmando] = useState(true);
   const navegar = useNavigate();
 
+  // La hamburguesa arranca con un medallón ya elegido.
+  // se ejecuta cada vez que cambian los ingredientes (cuando llega el menú) o la selección
+  // (ejemplo, cuando el usuario pide crear otra hamburguesa y agregarAlPedido la deja vacía para armar otra)
+  useEffect( function() {
+    // este if verifica si no se cargaron los ingredientes. Si no se cargaron, no puede poner el medallon
+    if(ingredientes.length === 0) {
+      return;
+    }
+
+    // si la seleccion tiene algo, salí
+    if (Object.keys(seleccion).length !== 0) {
+      return;
+    }
+
+    // Se busca el medallón por el nombre, igual que el dibujo decide qué capa usar
+    let medallon = null;
+    for (const ingrediente of ingredientes) {
+      const nombreEnMinuscula = ingrediente.nombre.toLowerCase();
+      if (nombreEnMinuscula.includes('medall')) {
+        medallon = ingrediente;
+      }
+    }
+    
+    // si el menú de ingredientes no tiene medallón, por ejemplo si se quedo sin stock, arranca vacía como antes
+    if(medallon === null) {
+      return;
+    }
+
+    // si el cliente armó un pedido y quiere agregar otra hamburguesa pero no hay mas stock de los patys, no se pone y el minimo de categorias no lo deja avanzar
+    if(puedeSumar(medallon) === false) {
+      return;
+    }
+
+    // Acá la selección siempre está vacía (lo asegura el control de arriba):
+    // { ...seleccion } es lo mismo que {}. Seria crear una copia de la seleccion
+    const seleccionInicial = { ...seleccion };
+    seleccionInicial[medallon._id] = cantidadElegida(medallon._id) + 1; // agregamos un medallon solo al inicio
+    // se cambia el estado, a la seleccion le asignamos la copia, react redibuja, el dibujo muestra el medallón y Siguiente se habilita
+    setSeleccion(seleccionInicial);
+    
+  }, [ingredientes, seleccion]); // Los ingredientes están para cuando llega el menú del backend y la seleccion para cuando agregarAlPedido la vacía y hay que volver a poner el medallón.
+
   // Cada vez que cambian las hamburguesas agregadas (agregar o quitar), se guardan en el navegador.
   useEffect(function () {
     guardarPedido(sesion.idUsuario, productos);
@@ -79,7 +121,7 @@ function ArmarHamburguesa() {
     }
     return suma;
   }
-
+  
   // Se puede sumar uno más si no pasa el máximo por ingrediente, el stock ni el máximo de la categoría.
   // El stock se comparte entre todas las hamburguesas del pedido.
   function puedeSumar(ingrediente) {
@@ -104,6 +146,25 @@ function ArmarHamburguesa() {
     const nuevaSeleccion = { ...seleccion };
     nuevaSeleccion[ingrediente._id] = cantidadElegida(ingrediente._id) + 1;
     setSeleccion(nuevaSeleccion);
+  }
+
+  // Se puede restar uno si el ingrediente tiene al menos 1.
+  // El medallón no puede bajar de 1, la hamburguesa siempre lleva al menos uno.
+  // El resultado se le pasa al selector como prop, igual que puedeSumar.
+  function puedeRestar(ingrediente) {
+    const cantidad = cantidadElegida(ingrediente._id);
+
+    if (cantidad === 0) {
+      return false;
+    }
+
+    const nombreEnMinuscula = ingrediente.nombre.toLowerCase();
+
+    if (cantidad === 1 && nombreEnMinuscula.includes('medall') ) {
+      return false;
+    }
+
+    return true;
   }
 
   function restar(ingrediente) {
@@ -332,6 +393,7 @@ function ArmarHamburguesa() {
                     ingrediente={ingrediente}
                     cantidad={cantidadElegida(ingrediente._id)}
                     puedeSumar={puedeSumar(ingrediente)}
+                    puedeRestar={puedeRestar(ingrediente)}
                     alSumar={function () { sumar(ingrediente); }}
                     alRestar={function () { restar(ingrediente); }}
                   />
@@ -381,4 +443,4 @@ function ArmarHamburguesa() {
   );
 }
 
-export default ArmarHamburguesa;
+export default ArmarHamburguesa;

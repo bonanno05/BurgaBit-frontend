@@ -11,10 +11,11 @@ function SelectorIngrediente(props) {
       <span className="precio">{formatearPrecio(ingrediente.precio)}</span>
 
       <div className="cantidad">
+        {/* El selector no sabe cuál es el medallón: la página decide con puedeRestar si se puede quitar. */}
         <button
           type="button"
           onClick={props.alRestar}
-          disabled={props.cantidad === 0}
+          disabled={props.puedeRestar === false}
           aria-label={'Quitar ' + ingrediente.nombre}
         >
           −
