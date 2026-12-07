@@ -1200,3 +1200,17 @@ td button {
   margin: 0 0 12px;
   color: var(--color-suave);
 }
+
+/* Login: el botón del ojo queda chico, a la derecha del campo de la contraseña. */
+.campo-password {
+  display: flex;
+  gap: 8px;
+}
+
+.campo-password input {
+  flex: 1;
+}
+
+.campo-password button {
+  padding: 4px 10px;
+}

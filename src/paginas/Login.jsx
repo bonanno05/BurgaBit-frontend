@@ -11,6 +11,7 @@ function Login() {
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
   const [errores, setErrores] = useState({});
+  const [verPassword, setVerPassword] = useState(false);
   const sesion = useContext(SesionContexto);
 
   // Al escribir en un campo con error, se borra el error de ese campo.
@@ -77,7 +78,10 @@ function Login() {
           {errores.email !== undefined && <p id="error-email" className="error-campo">{errores.email}</p>}
 
           <label htmlFor="password">Contraseña</label>
-          <input id="password" type="password" autoComplete="current-password" value={password} onChange={cambiarPassword} aria-invalid={errores.password !== undefined} aria-describedby="error-password" />
+          <div className="campo-password">
+            <input id="password" type={verPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={cambiarPassword} aria-invalid={errores.password !== undefined} aria-describedby="error-password" />
+            <button type="button" onClick={function () {setVerPassword(!verPassword); }}>👁️</button>
+          </div>
           {errores.password !== undefined && <p id="error-password" className="error-campo">{errores.password}</p>}
 
           {/* El error que responde el backend (por ejemplo, contraseña incorrecta). */}
