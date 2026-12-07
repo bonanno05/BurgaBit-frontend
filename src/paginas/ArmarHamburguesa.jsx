@@ -263,6 +263,11 @@ function ArmarHamburguesa() {
     setProductos(productosNuevos);
   }
 
+  function deshacer() {
+    setSeleccion({});
+    setPasoActual(0);
+  }
+
   // Arma el JSON que pide el backend: solo el id y la cantidad de cada ingrediente.
   // El nombre y el precio son para mostrar; el backend los busca en la base de datos.
   function armarCuerpoDelPedido() {
@@ -439,6 +444,15 @@ function ArmarHamburguesa() {
             disabled={hamburguesaCompleta() === false}
           >
             Agregar al pedido
+          </button>
+
+          <button
+            type="button"
+            className="boton-peligro"
+            onClick={deshacer}
+            disabled={elegidosAhora.length === 1 && elegidosAhora[0].cantidad === 1}
+          >
+            Empezar de nuevo
           </button>
         </aside>
       </div>
