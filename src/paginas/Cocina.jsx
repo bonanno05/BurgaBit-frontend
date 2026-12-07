@@ -14,6 +14,8 @@ const SIGUIENTE_ESTADO = {
   'Lista para retirar': 'Entregada',
 };
 
+const FILTROS_DE_ESTADO = ['Pendiente', 'En preparación', 'Lista para retirar'];  
+
 function Cocina() {
   // Los pedidos activos (Pendiente, En preparación y Lista para retirar), del más viejo al más nuevo.
   const carga = useCargarDatos('/cocinero');
@@ -21,7 +23,7 @@ function Cocina() {
   const [error, setError] = useState('');
   const [idCambiando, setIdCambiando] = useState('');
   const [actualizando, setActualizando] = useState(false);
-
+  const [estadoElegido, setEstadoElegido] = useState('');
   const peticionConSesion = usePeticionConSesion();
 
   // Botón "Actualizar": vuelve a pedir la lista para ver los pedidos nuevos.
@@ -65,6 +67,10 @@ function Cocina() {
     }
   }
 
+  function cambiarEstadoFiltro(evento) {
+    setEstadoElegido(evento.target.value);
+  }
+
   function avanzar(pedido) {
     cambiarEstado(pedido._id, { estado: SIGUIENTE_ESTADO[pedido.estado] });
   }
@@ -84,6 +90,11 @@ function Cocina() {
     cambiarEstado(pedido._id, { estado: 'Cancelado', motivoCancelacion: motivo.trim() });
   }
 
+  const pedidosVisibles = pedidos.filter(function (pedido) {
+    if (estadoElegido === '') { return true;}
+    return pedido.estado === estadoElegido;
+  });
+  
   if (carga.cargando) {
     return <Cargando texto="Cargando los pedidos…" />;
   }
@@ -96,9 +107,9 @@ function Cocina() {
   return (
     <div className="cocina">
       <h2>Pedidos de cocina</h2>
-      
-      { pedidos.length > 0 && (
-        <p>Hay {pedidos.length} {pedidos.length === 1 ? 'pedido activo.' : 'pedidos activos.'}</p>)
+
+      { pedidosVisibles.length > 0 && (
+        <p>Hay {pedidosVisibles.length} {pedidosVisibles.length === 1 ? 'pedido activo.' : 'pedidos activos.'}</p>)
       }
 
       <button type="button" onClick={actualizar} disabled={actualizando}>
@@ -110,7 +121,23 @@ function Cocina() {
 
       {pedidos.length === 0 && <p>No hay pedidos para preparar.</p>}
 
-      {pedidos.map(function (pedido) {
+      <div className="filtro buscador">
+        <label>
+          Filtrar por estado
+          <select value={estadoElegido} onChange={cambiarEstadoFiltro}>
+            <option value="">Todos</option>
+            {FILTROS_DE_ESTADO.map(function (opcion) {
+              return(
+                <option key={opcion} value={opcion}>{opcion}</option>
+              );
+            })}
+          </select>
+        </label>
+      </div>
+
+      {pedidos.length > 0 && pedidosVisibles.length === 0 && <p>No hay pedidos en ese estado.</p>}
+
+      {pedidosVisibles.map(function (pedido) {
         const ocupado = idCambiando === pedido._id;
         const sePuedeCancelar = pedido.estado === 'Pendiente' || pedido.estado === 'En preparación';
 
