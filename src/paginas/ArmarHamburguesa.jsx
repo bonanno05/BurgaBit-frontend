@@ -14,7 +14,7 @@ import AvisoDemora from '../componentes/AvisoDemora';
 
 // La misma regla que MAX_POR_INGREDIENTE en clienteControlador.js del backend.
 const MAXIMO_POR_INGREDIENTE = 3;
-const MAXIMO_DE_HAMBURGUESAS = 2;
+const MAXIMO_DE_HAMBURGUESAS = 5;
 function ArmarHamburguesa() {
   // El menú: las categorías (los pasos) y los ingredientes disponibles. Las dos peticiones salen al mismo tiempo.
   const cargaCategorias = useCargarDatos('/categorias');

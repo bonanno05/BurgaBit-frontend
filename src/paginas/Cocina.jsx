@@ -96,6 +96,10 @@ function Cocina() {
   return (
     <div className="cocina">
       <h2>Pedidos de cocina</h2>
+      
+      { pedidos.length > 0 && (
+        <p>Hay {pedidos.length} {pedidos.length === 1 ? 'pedido activo.' : 'pedidos activos.'}</p>)
+      }
 
       <button type="button" onClick={actualizar} disabled={actualizando}>
         {actualizando ? 'Actualizando…' : 'Actualizar'}
