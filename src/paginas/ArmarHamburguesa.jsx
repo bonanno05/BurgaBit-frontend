@@ -14,7 +14,7 @@ import AvisoDemora from '../componentes/AvisoDemora';
 
 // La misma regla que MAX_POR_INGREDIENTE en clienteControlador.js del backend.
 const MAXIMO_POR_INGREDIENTE = 3;
-
+const MAXIMO_DE_HAMBURGUESAS = 2;
 function ArmarHamburguesa() {
   // El menú: las categorías (los pasos) y los ingredientes disponibles. Las dos peticiones salen al mismo tiempo.
   const cargaCategorias = useCargarDatos('/categorias');
@@ -342,6 +342,8 @@ function ArmarHamburguesa() {
     </>
   );
 
+  const llegoAlMaximo = productos.length >= MAXIMO_DE_HAMBURGUESAS;
+
   // Pantalla intermedia: después de agregar una hamburguesa.
   // Si se quitan todas, productos queda vacío y se vuelve solo al armador.
   if (armando === false && productos.length > 0) {
@@ -354,7 +356,11 @@ function ArmarHamburguesa() {
           {botonConfirmar}
         </ResumenPedido>
 
-        <button type="button" className="boton-secundario" onClick={armarOtra} disabled={enviando}>
+        {llegoAlMaximo && (
+              <p className="aviso">El pedido llegó a su capacidad máxima, no podés agregar más hamburguesas.</p>
+        )}
+
+        <button type="button" className="boton-secundario" onClick={armarOtra} disabled={enviando || llegoAlMaximo}>
           Armar otra hamburguesa
         </button>
       </div>
@@ -441,11 +447,15 @@ function ArmarHamburguesa() {
             type="button"
             className="boton-dorado"
             onClick={agregarAlPedido}
-            disabled={hamburguesaCompleta() === false}
+            disabled={hamburguesaCompleta() === false || llegoAlMaximo}
           >
             Agregar al pedido
           </button>
 
+          {llegoAlMaximo && (
+            <p className="aviso">El pedido llegó a su capacidad máxima, no podés agregar más hamburguesas.</p>
+          )}
+          
           <button
             type="button"
             className="boton-peligro"
