@@ -712,6 +712,12 @@ td button {
   color: var(--color-suave);
 }
 
+.selector-ingrediente .stock-restante {
+  color: var(--color-suave);
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
 /* Solo la primera letra en mayúscula: los nombres llegan en minúscula del backend.
    ::first-letter apunta a la primera letra del elemento. */
 .selector-ingrediente .nombre::first-letter,

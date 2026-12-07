@@ -9,7 +9,7 @@ function SelectorIngrediente(props) {
     <li className="selector-ingrediente">
       <span className="nombre">{ingrediente.nombre}</span>
       <span className="precio">{formatearPrecio(ingrediente.precio)}</span>
-
+      <span className="stock-restante">(quedan {props.stockDisponible})</span>
       <div className="cantidad">
         {/* El selector no sabe cuál es el medallón: la página decide con puedeRestar si se puede quitar. */}
         <button

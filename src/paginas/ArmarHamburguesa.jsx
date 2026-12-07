@@ -121,6 +121,12 @@ function ArmarHamburguesa() {
     }
     return suma;
   }
+
+  //calcula cuantas unidades quedan del ingrediente
+  function stockDisponible(ingrediente) {
+    const stockActual = ingrediente.cantidad;
+    return stockActual - cantidadElegida(ingrediente._id) - cantidadEnPedido(ingrediente._id);
+  }
   
   // Se puede sumar uno más si no pasa el máximo por ingrediente, el stock ni el máximo de la categoría.
   // El stock se comparte entre todas las hamburguesas del pedido.
@@ -396,6 +402,7 @@ function ArmarHamburguesa() {
                     puedeRestar={puedeRestar(ingrediente)}
                     alSumar={function () { sumar(ingrediente); }}
                     alRestar={function () { restar(ingrediente); }}
+                    stockDisponible={stockDisponible(ingrediente)}
                   />
                 );
               })}
