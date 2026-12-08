@@ -303,6 +303,14 @@ function ArmarHamburguesa() {
     }
   }
 
+  function vaciarPedido() {
+    const confirmacion = window.confirm('¿Seguro que desea vaciar el pedido?');
+    if (confirmacion === false) {
+      return;
+    }
+    setProductos([]);
+  }
+
   function irAlAnterior() {
     if (pasoActual > 0) {
       setPasoActual(pasoActual - 1);
@@ -339,6 +347,8 @@ function ArmarHamburguesa() {
         {enviando ? 'Enviando pedido…' : 'Confirmar pedido'}
       </button>
       {enviando && <AvisoDemora />}
+
+      <button type="button" onClick={vaciarPedido}>Vaciar pedido</button>
     </>
   );
 
