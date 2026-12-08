@@ -18,3 +18,12 @@ export function personaCoincide(persona, textoBuscado) {
   const textoDeLaPersona = normalizarTexto(persona.nombre + ' ' + persona.apellido + ' ' + persona.email);
   return textoDeLaPersona.includes(textoBuscado);
 }
+
+export function ingredienteCoincide(ingrediente, textoBuscado) {
+  if (textoBuscado === ''){
+    return true;
+  }
+
+  const textoDelIngrediente = normalizarTexto(ingrediente.nombre);
+  return textoDelIngrediente.includes(textoBuscado);
+}

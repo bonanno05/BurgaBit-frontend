@@ -4,6 +4,7 @@ import { useCargarDatos } from '../contexto/useCargarDatos';
 import { formatearPrecio } from '../utilidades/formato';
 import FormularioIngrediente from '../componentes/FormularioIngrediente';
 import Cargando from '../componentes/Cargando';
+import { normalizarTexto, ingredienteCoincide } from '../utilidades/busqueda';
 import ErrorConReintento from '../componentes/ErrorConReintento';
 
 function AdminIngredientes() {
@@ -17,7 +18,7 @@ function AdminIngredientes() {
   const [aviso, setAviso] = useState('');
   const [idEditando, setIdEditando] = useState('');
   const [idCambiando, setIdCambiando] = useState('');
-
+  const [busqueda, setBusqueda] = useState('');
   const peticionConSesion = usePeticionConSesion();
 
   function ingredienteGuardado(mensaje) {
@@ -92,6 +93,10 @@ function AdminIngredientes() {
     return '(sin categoría)';
   }
 
+  function cambiarBusqueda(evento){
+    setBusqueda(evento.target.value);
+  }
+
   // Lo mismo que ve el cliente: sale en el menú solo si está disponible y tiene stock.
   function estadoEnMenu(ingrediente) {
     if (ingrediente.isDisponible === false) {
@@ -127,6 +132,11 @@ function AdminIngredientes() {
     claveFormulario = ingredienteEditando._id;
   }
 
+  const textoBuscado = normalizarTexto(busqueda);
+  const ingredientesVisibles = ingredientes.filter( function (ingrediente) {
+    return ingredienteCoincide(ingrediente, textoBuscado)
+  });
+
   return (
     <div className="admin-ingredientes">
       <h2>Ingredientes</h2>
@@ -140,10 +150,22 @@ function AdminIngredientes() {
         alCancelar={cancelarEdicion}
       />
 
+      <div className="filtro buscador">
+        <label>
+          Ingrediente
+          <input
+            type="search"
+            value={busqueda}
+            onChange={cambiarBusqueda}
+            placeholder="Nombre"
+          />
+        </label>
+      </div>
+
       {aviso !== '' && <p className="exito">{aviso}</p>}
       {error !== '' && <p className="error">{error}</p>}
 
-      {ingredientes.length === 0 && <p>Todavía no hay ingredientes.</p>}
+      {ingredientesVisibles.length === 0 && <p>Todavía no hay ingredientes.</p>}
 
       {ingredientes.length > 0 && (
         <table>
@@ -158,7 +180,7 @@ function AdminIngredientes() {
             </tr>
           </thead>
           <tbody>
-            {ingredientes.map(function (ingrediente) {
+            {ingredientesVisibles.map(function (ingrediente) {
               const ocupado = idCambiando === ingrediente._id;
 
               return (
@@ -200,4 +222,4 @@ function AdminIngredientes() {
   );
 }
 
-export default AdminIngredientes;
+export default AdminIngredientes;
