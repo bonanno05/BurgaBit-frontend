@@ -165,7 +165,8 @@ function AdminIngredientes() {
       {aviso !== '' && <p className="exito">{aviso}</p>}
       {error !== '' && <p className="error">{error}</p>}
 
-      {ingredientesVisibles.length === 0 && <p>Todavía no hay ingredientes.</p>}
+      {ingredientes.length === 0 && <p>Todavía no hay ingredientes.</p>}
+      {ingredientesVisibles.length === 0 && ingredientes.length > 0 && <p>Ningún ingrediente coincide con el filtro.</p>}
 
       {ingredientes.length > 0 && (
         <table>
