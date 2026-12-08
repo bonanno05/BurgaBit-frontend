@@ -7,6 +7,7 @@ import hamburguesaCerca from '../assets/hamburguesa-cerca.webp';
 import Cargando from '../componentes/Cargando';
 import ErrorConReintento from '../componentes/ErrorConReintento';
 import AvisoDemora from '../componentes/AvisoDemora';
+import { formatearPrecio } from '../utilidades/formato';
 
 function MisPedidos() {
   const carga = useCargarDatos('/cliente');
@@ -71,6 +72,12 @@ function MisPedidos() {
     return <ErrorConReintento mensaje={carga.error} />;
   }
 
+  const totalGastado = pedidos.reduce(function (suma,pedido) {
+    if(pedido.estado === 'Cancelado') { return suma; }
+    return suma + pedido.total;
+  }, 0);
+    
+
   return (
     <div className="mis-pedidos">
       <h2>Mis pedidos</h2>
@@ -81,6 +88,7 @@ function MisPedidos() {
       )}
       {error !== '' && <p className="error">{error}</p>}
 
+      <p>Gastaste en total: {formatearPrecio(totalGastado)}</p>
       {pedidos.length === 0 && (
         <div className="sin-pedidos">
           <img src={hamburguesaCerca} alt="" />
