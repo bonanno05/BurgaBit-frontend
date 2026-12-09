@@ -358,6 +358,13 @@ function ArmarHamburguesa() {
   const esElUltimo = pasoActual === categorias.length - 1;
   const elegidosAhora = itemsElegidos();
 
+  let masCaro = null;
+  for (const ingrediente of opciones) {
+    if (masCaro === null || ingrediente.precio > masCaro) {
+      masCaro = ingrediente.precio;
+    }
+  }
+  
   return (
     <div className="armar">
       <div className="banner">
@@ -392,6 +399,7 @@ function ArmarHamburguesa() {
                     key={ingrediente._id}
                     ingrediente={ingrediente}
                     cantidad={cantidadElegida(ingrediente._id)}
+                    esPremium={ingrediente.precio === masCaro}
                     puedeSumar={puedeSumar(ingrediente)}
                     puedeRestar={puedeRestar(ingrediente)}
                     alSumar={function () { sumar(ingrediente); }}

@@ -4,10 +4,10 @@ import { formatearPrecio } from '../utilidades/formato';
 // No guarda estado propio: la cantidad la maneja la página y llega por props.
 function SelectorIngrediente(props) {
   const ingrediente = props.ingrediente;
-
   return (
     <li className="selector-ingrediente">
       <span className="nombre">{ingrediente.nombre}</span>
+      {props.esPremium && <span>Premium</span>}
       <span className="precio">{formatearPrecio(ingrediente.precio)}</span>
 
       <div className="cantidad">
