@@ -34,6 +34,13 @@ function MisPedidos() {
     }
   }, [vieneDeConfirmar, navegar]);
 
+  // Permite recargar automaticamente cada 30 segundos, para ver avances de estados en los pedidos sin recargar
+  useEffect(function () {
+    const ticket = setInterval(carga.recargar, 30000);
+
+    return function () { clearInterval(ticket); };
+  }, [carga.recargar]);
+
   async function cancelarPedido(id) {
     const confirmado = window.confirm('¿Seguro que querés cancelar este pedido?');
     if (confirmado === false) {
