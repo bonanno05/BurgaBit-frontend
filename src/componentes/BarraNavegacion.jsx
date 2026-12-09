@@ -26,7 +26,10 @@ function BarraNavegacion() {
         )}
 
         {sesion.rol === 'cocinero' && (
-          <NavLink to="/cocina">Pedidos</NavLink>
+          <>
+            <NavLink to="/cocina">Pedidos</NavLink>
+            <NavLink to="/admin/ingredientes">Ingredientes</NavLink>
+          </>
         )}
 
         {sesion.rol === 'administrador' && (

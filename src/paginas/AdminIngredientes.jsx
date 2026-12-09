@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
 import { formatearPrecio } from '../utilidades/formato';
+import { SesionContexto} from '../contexto/SesionContexto';
 import FormularioIngrediente from '../componentes/FormularioIngrediente';
 import Cargando from '../componentes/Cargando';
 import ErrorConReintento from '../componentes/ErrorConReintento';
@@ -19,6 +20,8 @@ function AdminIngredientes() {
   const [idCambiando, setIdCambiando] = useState('');
 
   const peticionConSesion = usePeticionConSesion();
+  const sesion = useContext(SesionContexto);
+  const esCocinero = sesion.rol === 'cocinero';
 
   function ingredienteGuardado(mensaje) {
     setError('');
@@ -131,14 +134,16 @@ function AdminIngredientes() {
     <div className="admin-ingredientes">
       <h2>Ingredientes</h2>
 
-      <FormularioIngrediente
-        key={claveFormulario}
-        ingrediente={ingredienteEditando}
-        ingredientes={ingredientes}
-        categorias={categorias}
-        alGuardar={ingredienteGuardado}
-        alCancelar={cancelarEdicion}
-      />
+      {esCocinero === false && (
+        <FormularioIngrediente
+          key={claveFormulario}
+          ingrediente={ingredienteEditando}
+          ingredientes={ingredientes}
+          categorias={categorias}
+          alGuardar={ingredienteGuardado}
+          alCancelar={cancelarEdicion}
+        />
+      )}
 
       {aviso !== '' && <p className="exito">{aviso}</p>}
       {error !== '' && <p className="error">{error}</p>}
@@ -169,22 +174,25 @@ function AdminIngredientes() {
                   <td data-label="Stock">{ingrediente.cantidad}</td>
                   <td data-label="Estado">{estadoEnMenu(ingrediente)}</td>
                   <td className="acciones">
-                    <button
+                    
+                    {esCocinero === false && (
+                      <button
                       type="button"
                       onClick={function () { empezarEdicion(ingrediente._id); }}
                       disabled={idEditando === ingrediente._id || ocupado}
-                    >
+                      >
                       Editar
-                    </button>
+                      </button>
+                    )}
                     <button type="button" onClick={function () { reponer(ingrediente); }} disabled={ocupado}>
                       Reponer
                     </button>
-                    {ingrediente.isDisponible && (
+                    {esCocinero === false && ingrediente.isDisponible && (
                       <button type="button" className="boton-peligro" onClick={function () { darDeBaja(ingrediente); }} disabled={ocupado}>
                         Dar de baja
                       </button>
                     )}
-                    {ingrediente.isDisponible === false && (
+                    {esCocinero === false && ingrediente.isDisponible === false && (
                       <button type="button" onClick={function () { reactivar(ingrediente); }} disabled={ocupado}>
                         Reactivar
                       </button>
@@ -200,4 +208,4 @@ function AdminIngredientes() {
   );
 }
 
-export default AdminIngredientes;
+export default AdminIngredientes;

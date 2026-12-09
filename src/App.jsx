@@ -99,7 +99,7 @@ function App() {
           <Route
             path="/admin/ingredientes"
             element={
-              <RutaProtegida rolesPermitidos={['administrador']}>
+              <RutaProtegida rolesPermitidos={['administrador','cocinero']}>
                 <AdminIngredientes />
               </RutaProtegida>
             }
@@ -120,4 +120,4 @@ function App() {
   );
 }
 
-export default App;
+export default App;
