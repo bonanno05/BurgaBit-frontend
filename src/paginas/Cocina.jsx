@@ -21,9 +21,8 @@ function Cocina() {
   const [error, setError] = useState('');
   const [idCambiando, setIdCambiando] = useState('');
   const [actualizando, setActualizando] = useState(false);
-
   const peticionConSesion = usePeticionConSesion();
-
+  const [ocultarListos, setOcultarListos] = useState(false);
   // Botón "Actualizar": vuelve a pedir la lista para ver los pedidos nuevos.
   async function actualizar() {
     setError('');
@@ -31,6 +30,13 @@ function Cocina() {
     await carga.recargar();
     setActualizando(false);
   }
+
+  const pedidosVisibles = pedidos.filter(function(pedido) {
+    if(ocultarListos) {
+      return pedido.estado !== 'Lista para retirar';
+    }
+    return true;
+  });
 
   // Manda el cambio al backend y actualiza la lista sin volver a pedirla entera.
   async function cambiarEstado(id, cuerpo) {
@@ -102,11 +108,15 @@ function Cocina() {
       </button>
       {actualizando && <AvisoDemora />}
 
+      <button type="button" onClick={function () {setOcultarListos(!ocultarListos)}}>
+        {ocultarListos ? 'Mostrar los listos' : 'Ocultar los listos'}
+      </button>
+
       {error !== '' && <p className="error">{error}</p>}
 
       {pedidos.length === 0 && <p>No hay pedidos para preparar.</p>}
 
-      {pedidos.map(function (pedido) {
+      {pedidosVisibles.map(function (pedido) {
         const ocupado = idCambiando === pedido._id;
         const sePuedeCancelar = pedido.estado === 'Pendiente' || pedido.estado === 'En preparación';
 
@@ -117,7 +127,8 @@ function Cocina() {
                 Cliente: {pedido.cliente.nombre} {pedido.cliente.apellido}
               </p>
             )}
-
+            <p>Cantidad de hamburugesas: {pedido.productos.length} </p>
+            
             <button type="button" onClick={function () { avanzar(pedido); }} disabled={ocupado}>
               Pasar a: {SIGUIENTE_ESTADO[pedido.estado]}
             </button>
