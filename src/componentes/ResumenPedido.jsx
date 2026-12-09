@@ -40,6 +40,9 @@ function ResumenPedido(props) {
               <button type="button" onClick={function () { props.alQuitar(producto.id); }}>
                 Quitar
               </button>
+              <button type="button" onClick={function () { props.repetir(producto.id); }}>
+                Repetir
+              </button>
             </div>
           </div>
         );

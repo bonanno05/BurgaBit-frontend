@@ -258,6 +258,32 @@ function ArmarHamburguesa() {
     setProductos(productosNuevos);
   }
 
+  function repetirHamburguesa(idProducto) {
+    const productoRepetido = productos.filter(function (producto) {
+      return producto.id === idProducto;
+    });
+
+    for(const item of productoRepetido[0].items) {
+      const cantItem = cantidadEnPedido(item.ingrediente);
+      const ingredienteMenu = ingredientes.filter(function (ingrediente) {
+        return ingrediente._id === item.ingrediente;
+      });
+      if(cantItem + item.cantidad > ingredienteMenu[0].cantidad ) {
+        alert('No queda stock suficiente de '+ item.nombre +' para repetir esta hamburguesa');
+        return;
+      }
+    }
+
+    const nuevoProducto = {
+      id: Date.now() + '-' + productos.length,
+      items: productoRepetido[0].items,
+      subtotalEstimado: precioDe(productoRepetido[0].items),
+    };
+    
+    setProductos([...productos, nuevoProducto]);
+    console.log(nuevoProducto);
+  }
+
   // Arma el JSON que pide el backend: solo el id y la cantidad de cada ingrediente.
   // El nombre y el precio son para mostrar; el backend los busca en la base de datos.
   function armarCuerpoDelPedido() {
@@ -342,7 +368,7 @@ function ArmarHamburguesa() {
         <p className="exito">✅ ¡Hamburguesa agregada a tu pedido!</p>
         <p>Podés confirmar el pedido o armar otra hamburguesa para sumarla.</p>
 
-        <ResumenPedido productos={productos} alQuitar={quitarDelPedido}>
+        <ResumenPedido productos={productos} alQuitar={quitarDelPedido} repetir={repetirHamburguesa}>
           {botonConfirmar}
         </ResumenPedido>
 
@@ -456,7 +482,7 @@ function ArmarHamburguesa() {
       {llegoAlMaximo && (
             <p className="aviso">El pedido llegó a su capacidad máxima, no podés agregar más hamburguesas.</p>
       )}
-      <ResumenPedido productos={productos} alQuitar={quitarDelPedido}>
+      <ResumenPedido productos={productos} alQuitar={quitarDelPedido} repetir={repetirHamburguesa}>
         {botonConfirmar}
       </ResumenPedido>
     </div>
