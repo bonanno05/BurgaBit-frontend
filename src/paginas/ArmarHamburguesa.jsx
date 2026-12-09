@@ -394,10 +394,12 @@ function ArmarHamburguesa() {
 
             <ul>
               {opciones.map(function (ingrediente) {
+                const stockRestante = ingrediente.cantidad - cantidadElegida(ingrediente._id) - cantidadEnPedido(ingrediente._id) ;
                 return (
                   <SelectorIngrediente
                     key={ingrediente._id}
                     ingrediente={ingrediente}
+                    stockRestante={stockRestante}
                     cantidad={cantidadElegida(ingrediente._id)}
                     esPremium={ingrediente.precio === masCaro}
                     puedeSumar={puedeSumar(ingrediente)}

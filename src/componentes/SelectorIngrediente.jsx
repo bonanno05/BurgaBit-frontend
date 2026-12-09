@@ -7,6 +7,7 @@ function SelectorIngrediente(props) {
   return (
     <li className="selector-ingrediente">
       <span className="nombre">{ingrediente.nombre}</span>
+      <p> quedan {props.stockRestante} unidades</p>
       {props.esPremium && <span>Premium</span>}
       <span className="precio">{formatearPrecio(ingrediente.precio)}</span>
 
