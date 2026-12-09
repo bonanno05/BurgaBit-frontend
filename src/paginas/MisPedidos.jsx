@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
+import { formatearPrecio } from '../utilidades/formato';
 import TarjetaPedido from '../componentes/TarjetaPedido';
 import hamburguesaCerca from '../assets/hamburguesa-cerca.webp';
 import Cargando from '../componentes/Cargando';
@@ -71,6 +72,11 @@ function MisPedidos() {
     return <ErrorConReintento mensaje={carga.error} />;
   }
 
+  const totalGastado = pedidos.reduce(function(suma, pedido) {
+    if(pedido.estado === 'Cancelado') { return suma; }
+    return suma + pedido.total;
+  }, 0);
+
   return (
     <div className="mis-pedidos">
       <h2>Mis pedidos</h2>
@@ -80,6 +86,8 @@ function MisPedidos() {
         </p>
       )}
       {error !== '' && <p className="error">{error}</p>}
+      
+      <p>Llevás un total gastado de: {formatearPrecio(totalGastado)}</p>
 
       {pedidos.length === 0 && (
         <div className="sin-pedidos">
