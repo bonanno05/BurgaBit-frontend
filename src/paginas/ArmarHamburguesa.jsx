@@ -263,6 +263,11 @@ function ArmarHamburguesa() {
       return producto.id === idProducto;
     });
 
+    if(llegoAlMaximo) {
+      alert('Llegaste al máximo de hamburguesas por pedido, no se puede repetir');
+      return;
+    }
+
     for(const item of productoRepetido[0].items) {
       const cantItem = cantidadEnPedido(item.ingrediente);
       const ingredienteMenu = ingredientes.filter(function (ingrediente) {
@@ -281,7 +286,6 @@ function ArmarHamburguesa() {
     };
     
     setProductos([...productos, nuevoProducto]);
-    console.log(nuevoProducto);
   }
 
   // Arma el JSON que pide el backend: solo el id y la cantidad de cada ingrediente.
