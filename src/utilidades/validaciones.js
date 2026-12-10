@@ -89,3 +89,14 @@ export function erroresDeRegistro(datos) {
 export function hayErrores(errores) {
   return Object.keys(errores).length > 0;
 }
+
+export function nombreRepetido(lista, nombreLimpio, idQueSeEdita) {
+  let seRepite = false;
+  for (const elemento of lista) {
+    const esElMismo = elemento._id === idQueSeEdita;
+    if (esElMismo === false && elemento.nombre === nombreLimpio) {
+      seRepite = true;
+    }
+  }
+  return seRepite;
+}

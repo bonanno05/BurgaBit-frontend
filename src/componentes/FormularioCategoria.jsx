@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
-import { esEnteroDesde } from '../utilidades/validaciones';
+import { esEnteroDesde, nombreRepetido } from '../utilidades/validaciones';
 
 // Formulario para crear una categoría (props.categoria es null) o para editarla (props.categoria es la categoría).
 function FormularioCategoria(props) {
@@ -27,18 +27,6 @@ function FormularioCategoria(props) {
 
   const peticionConSesion = usePeticionConSesion();
 
-  // true si otra categoría (no la que se edita) ya usa ese nombre.
-  function nombreRepetido(nombreLimpio) {
-    let seRepite = false;
-    for (const categoria of props.categorias) {
-      const esLaMisma = editando && categoria._id === props.categoria._id;
-      if (esLaMisma === false && categoria.nombre === nombreLimpio) {
-        seRepite = true;
-      }
-    }
-    return seRepite;
-  }
-
   async function guardar(evento) {
     evento.preventDefault();
     setError('');
@@ -48,7 +36,7 @@ function FormularioCategoria(props) {
 
     if (nombreLimpio === '') {
       setError('El nombre es obligatorio.');
-    } else if (nombreRepetido(nombreLimpio)) {
+    } else if (nombreRepetido(props.categorias, nombreLimpio, editando ? props.categoria._id : null)) {
       setError('Ya existe una categoría con ese nombre.');
     } else if (esEnteroDesde(paso, 1) === false) {
       setError('El paso tiene que ser un número entero desde 1.');

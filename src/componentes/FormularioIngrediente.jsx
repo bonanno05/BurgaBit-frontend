@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
-import { esEnteroDesde, esNumeroDesdeCero } from '../utilidades/validaciones';
+import { esEnteroDesde, esNumeroDesdeCero, nombreRepetido } from '../utilidades/validaciones';
 
 // Formulario para crear un ingrediente (props.ingrediente es null) o para editarlo.
 // Al editar no se puede cambiar la categoría: el backend no lo permite.
@@ -26,17 +26,6 @@ function FormularioIngrediente(props) {
 
   const peticionConSesion = usePeticionConSesion();
 
-  // true si otro ingrediente (no el que se edita) ya usa ese nombre.
-  function nombreRepetido(nombreLimpio) {
-    for (const ingrediente of props.ingredientes) {
-      const esElMismo = editando && ingrediente._id === props.ingrediente._id;
-      if (esElMismo === false && ingrediente.nombre === nombreLimpio) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   async function guardar(evento) {
     evento.preventDefault();
     setError('');
@@ -46,51 +35,42 @@ function FormularioIngrediente(props) {
 
     if (nombreLimpio === '') {
       setError('El nombre es obligatorio.');
-      return;
-    }
-    if (nombreRepetido(nombreLimpio)) {
+    } else if (nombreRepetido(props.ingredientes, nombreLimpio, editando ? props.ingrediente._id : null)) {
       setError('Ya existe un ingrediente con ese nombre.');
-      return;
-    }
-    if (esNumeroDesdeCero(precio) === false) {
+    } else if (esNumeroDesdeCero(precio) === false) {
       setError('El precio tiene que ser un número desde 0.');
-      return;
-    }
-    if (esEnteroDesde(cantidad, 0) === false) {
+    } else if (esEnteroDesde(cantidad, 0) === false) {
       setError('El stock tiene que ser un número entero desde 0.');
-      return;
-    }
-    if (categoria === '') {
+    } else if (categoria === '') {
       setError('Elegí una categoría.');
-      return;
-    }
-
-    setEnviando(true);
-    try {
-      let datos;
-      if (editando) {
-        datos = await peticionConSesion('/ingredientes/' + props.ingrediente._id, 'PATCH', {
-          nombre: nombreLimpio,
-          precio: Number(precio),
-          cantidad: Number(cantidad),
-        });
-      } else {
-        datos = await peticionConSesion('/ingredientes', 'POST', {
-          nombre: nombreLimpio,
-          precio: Number(precio),
-          cantidad: Number(cantidad),
-          categoria: categoria,
-        });
-        setNombre('');
-        setPrecio('');
-        setCantidad('');
-        setCategoria('');
+    } else {
+      setEnviando(true);
+      try {
+        let datos;
+        if (editando) {
+          datos = await peticionConSesion('/ingredientes/' + props.ingrediente._id, 'PATCH', {
+            nombre: nombreLimpio,
+            precio: Number(precio),
+            cantidad: Number(cantidad),
+          });
+        } else {
+          datos = await peticionConSesion('/ingredientes', 'POST', {
+            nombre: nombreLimpio,
+            precio: Number(precio),
+            cantidad: Number(cantidad),
+            categoria: categoria,
+          });
+          setNombre('');
+          setPrecio('');
+          setCantidad('');
+          setCategoria('');
+        }
+        props.alGuardar(datos.msg);
+      } catch (fallo) {
+        setError(fallo.message);
+      } finally {
+        setEnviando(false);
       }
-      props.alGuardar(datos.msg);
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setEnviando(false);
     }
   }
 
