@@ -126,35 +126,24 @@ function ArmarHamburguesa() {
   // El stock se comparte entre todas las hamburguesas del pedido.
   function puedeSumar(ingrediente) {
     const cantidad = cantidadElegida(ingrediente._id);
-
-    if (cantidad >= MAXIMO_POR_INGREDIENTE) {
-      return false;
-    }
-    if (cantidad + cantidadEnPedido(ingrediente._id) >= ingrediente.cantidad) {
-      return false;
-    }
-    if (cantidadEnCategoria(ingrediente.categoria) >= ingrediente.categoria.maximo) {
-      return false;
-    }
-    return true;
+    return (cantidad < MAXIMO_POR_INGREDIENTE) 
+    && (cantidad + cantidadEnPedido(ingrediente._id) < ingrediente.cantidad) 
+    && (cantidadEnCategoria(ingrediente.categoria) < ingrediente.categoria.maximo);
   }
 
   function sumar(ingrediente) {
-    if (puedeSumar(ingrediente) === false) {
-      return;
-    }
-    const nuevaSeleccion = { ...seleccion };
-
-    if (esMedallon(ingrediente.nombre)) {
-      for (const otro of ingredientes) {
-        if(esMedallon(otro.nombre) && otro._id !== ingrediente._id) {
-          delete nuevaSeleccion[otro._id];
+    if (puedeSumar(ingrediente)) {
+      const nuevaSeleccion = { ...seleccion };
+      if (esMedallon(ingrediente.nombre)) {
+        for (const otro of ingredientes) {
+          if(esMedallon(otro.nombre) && otro._id !== ingrediente._id) {
+            delete nuevaSeleccion[otro._id];
+          }
         }
       }
+      nuevaSeleccion[ingrediente._id] = cantidadElegida(ingrediente._id) + 1;
+      setSeleccion(nuevaSeleccion);
     }
-
-    nuevaSeleccion[ingrediente._id] = cantidadElegida(ingrediente._id) + 1;
-    setSeleccion(nuevaSeleccion);
   }
 
   // Se puede restar uno si el ingrediente tiene al menos 1.
@@ -162,30 +151,20 @@ function ArmarHamburguesa() {
   // El resultado se le pasa al selector como prop, igual que puedeSumar.
   function puedeRestar(ingrediente) {
     const cantidad = cantidadElegida(ingrediente._id);
-
-    if (cantidad === 0) {
-      return false;
-    }
-
-    if (cantidad === 1 && esMedallon(ingrediente.nombre)) {
-      return false;
-    }
-
-    return true;
+    return (cantidad > 0) && !(cantidad === 1 && esMedallon(ingrediente.nombre));
   }
 
   function restar(ingrediente) {
     const cantidad = cantidadElegida(ingrediente._id);
-    if (cantidad === 0) {
-      return;
+    if (cantidad > 0) {
+      const nuevaSeleccion = { ...seleccion };
+      if (cantidad === 1) {
+        delete nuevaSeleccion[ingrediente._id];
+      } else {
+        nuevaSeleccion[ingrediente._id] = cantidad - 1;
+      }
+      setSeleccion(nuevaSeleccion);
     }
-    const nuevaSeleccion = { ...seleccion };
-    if (cantidad === 1) {
-      delete nuevaSeleccion[ingrediente._id];
-    } else {
-      nuevaSeleccion[ingrediente._id] = cantidad - 1;
-    }
-    setSeleccion(nuevaSeleccion);
   }
 
   // Lo que lleva la hamburguesa que se está armando: un item por ingrediente elegido.
@@ -230,27 +209,24 @@ function ArmarHamburguesa() {
   }
 
   function agregarAlPedido() {
-    if (hamburguesaCompleta() === false) {
-      return;
+    if (hamburguesaCompleta()) {
+      const items = itemsElegidos();
+
+      // El id solo tiene que ser distinto de los otros productos del pedido (se usa como key y para quitarlo).
+      // No se usa crypto.randomUUID() porque el navegador solo lo da en https o localhost:
+      // fallaba al probar la app desde el celular con la IP de la compu.
+      const nuevoProducto = {
+        id: Date.now() + '-' + productos.length,
+        items: items,
+        subtotalEstimado: precioDe(items),
+      };
+
+      setProductos([...productos, nuevoProducto]);
+      setSeleccion({});
+      setPasoActual(0);
+      setArmando(false);
     }
-
-    const items = itemsElegidos();
-
-    // El id solo tiene que ser distinto de los otros productos del pedido (se usa como key y para quitarlo).
-    // No se usa crypto.randomUUID() porque el navegador solo lo da en https o localhost:
-    // fallaba al probar la app desde el celular con la IP de la compu.
-    const nuevoProducto = {
-      id: Date.now() + '-' + productos.length,
-      items: items,
-      subtotalEstimado: precioDe(items),
-    };
-
-    setProductos([...productos, nuevoProducto]);
-    setSeleccion({});
-    setPasoActual(0);
-    setArmando(false);
   }
-
   // Botón "Armar otra hamburguesa" de la pantalla intermedia: vuelve al paso 1.
   function armarOtra() {
     setArmando(true);
