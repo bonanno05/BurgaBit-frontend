@@ -76,11 +76,7 @@ function ArmarHamburguesa() {
 
   // Cuántas unidades de un ingrediente lleva la hamburguesa (0 si no lo eligió).
   function cantidadElegida(idIngrediente) {
-    const cantidad = seleccion[idIngrediente];
-    if (cantidad === undefined) {
-      return 0;
-    }
-    return cantidad;
+    return seleccion[idIngrediente] === undefined ? 0 : seleccion[idIngrediente];
   }
 
   // Cuántas unidades lleva en total de una categoría (para el mínimo y el máximo).
@@ -181,15 +177,13 @@ function ArmarHamburguesa() {
 
   // La hamburguesa está completa si tiene al menos un ingrediente y cumple el mínimo de todas las categorías.
   function hamburguesaCompleta() {
-    if (Object.keys(seleccion).length === 0) {
-      return false;
-    }
+    let completa = Object.keys(seleccion).length > 0;
     for (const categoria of categorias) {
       if (cantidadEnCategoria(categoria) < categoria.minimo) {
-        return false;
+        completa = false;
       }
     }
-    return true;
+    return completa;
   }
 
   function agregarAlPedido() {
