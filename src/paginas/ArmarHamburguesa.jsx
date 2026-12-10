@@ -40,9 +40,9 @@ function ArmarHamburguesa() {
   // La hamburguesa arranca con un medallón ya elegido.
   // se ejecuta cada vez que cambian los ingredientes (cuando llega el menú) o la selección
   // (ejemplo, cuando el usuario pide crear otra hamburguesa y agregarAlPedido la deja vacía para armar otra)
-  useEffect( function() {
+  useEffect(function () {
     // este if verifica si no se cargaron los ingredientes y si la seleccion tiene algo. Si no se cargaron o hay algo seleccionado, no puede poner el medallon
-    if(ingredientes.length > 0  && Object.keys(seleccion).length === 0) {
+    if (ingredientes.length > 0 && Object.keys(seleccion).length === 0) {
       // Busca el primer ingrediente del menú que sea un medallón (de carne, de pollo o el que sea)
       let medallon = null;
       for (const ingrediente of ingredientes) {
@@ -82,7 +82,7 @@ function ArmarHamburguesa() {
   // Cuántas unidades lleva en total de una categoría (para el mínimo y el máximo).
   function cantidadEnCategoria(categoria) {
     const opciones = ingredientesDe(categoria);
-    return opciones.reduce(function (suma, ingrediente) { return suma + cantidadElegida(ingrediente._id); } ,0);
+    return opciones.reduce(function (suma, ingrediente) { return suma + cantidadElegida(ingrediente._id); }, 0);
   }
 
   // Cuántas unidades de un ingrediente ya están en las hamburguesas agregadas al pedido.
@@ -90,17 +90,17 @@ function ArmarHamburguesa() {
     return productos.reduce(function (suma, producto) {
       return suma + producto.items.reduce(function (sumaProducto, item) {
         return item.ingrediente === idIngrediente ? sumaProducto + item.cantidad : sumaProducto;
-      } ,0);
-    },0);
+      }, 0);
+    }, 0);
   }
-  
+
   // Se puede sumar uno más si no pasa el máximo por ingrediente, el stock ni el máximo de la categoría.
   // El stock se comparte entre todas las hamburguesas del pedido.
   function puedeSumar(ingrediente) {
     const cantidad = cantidadElegida(ingrediente._id);
-    return (cantidad < MAXIMO_POR_INGREDIENTE) 
-    && (cantidad + cantidadEnPedido(ingrediente._id) < ingrediente.cantidad) 
-    && (cantidadEnCategoria(ingrediente.categoria) < ingrediente.categoria.maximo);
+    return (cantidad < MAXIMO_POR_INGREDIENTE)
+      && (cantidad + cantidadEnPedido(ingrediente._id) < ingrediente.cantidad)
+      && (cantidadEnCategoria(ingrediente.categoria) < ingrediente.categoria.maximo);
   }
 
   function sumar(ingrediente) {
@@ -108,7 +108,7 @@ function ArmarHamburguesa() {
       const nuevaSeleccion = { ...seleccion };
       if (esMedallon(ingrediente.nombre)) {
         for (const otro of ingredientes) {
-          if(esMedallon(otro.nombre) && otro._id !== ingrediente._id) {
+          if (esMedallon(otro.nombre) && otro._id !== ingrediente._id) {
             delete nuevaSeleccion[otro._id];
           }
         }
@@ -160,7 +160,7 @@ function ArmarHamburguesa() {
 
   // Precio estimado de una lista de items. El que vale es el que calcula el backend al confirmar.
   function precioDe(items) {
-    return items.reduce(function (total, item) { return total + item.precio * item.cantidad; } ,0);
+    return items.reduce(function (total, item) { return total + item.precio * item.cantidad; }, 0);
   }
 
   // La hamburguesa está completa si tiene al menos un ingrediente y cumple el mínimo de todas las categorías.
@@ -252,21 +252,6 @@ function ArmarHamburguesa() {
     }
   }
 
-  if (cargaCategorias.cargando || cargaIngredientes.cargando) {
-    return <Cargando texto="Cargando el menú…" />;
-  }
-
-  if (cargaCategorias.error !== '') {
-    return <ErrorConReintento mensaje={cargaCategorias.error} />;
-  }
-  if (cargaIngredientes.error !== '') {
-    return <ErrorConReintento mensaje={cargaIngredientes.error} />;
-  }
-
-  if (categorias.length === 0) {
-    return <p>Todavía no hay pasos cargados en el menú.</p>;
-  }
-
   // El error y el botón de confirmar se usan en las dos vistas: se guardan en una variable (el JSX es un valor).
   const botonConfirmar = (
     <>
@@ -278,10 +263,18 @@ function ArmarHamburguesa() {
     </>
   );
 
-  // Pantalla intermedia: después de agregar una hamburguesa.
-  // Si se quitan todas, productos queda vacío y se vuelve solo al armador.
-  if (armando === false && productos.length > 0) {
-    return (
+  let pantalla;
+
+  if (cargaCategorias.cargando || cargaIngredientes.cargando) {
+    pantalla = <Cargando texto="Cargando el menú…" />;
+  } else if (cargaCategorias.error !== '') {
+    pantalla = <ErrorConReintento mensaje={cargaCategorias.error} />;
+  } else if (cargaIngredientes.error !== '') {
+    pantalla = <ErrorConReintento mensaje={cargaIngredientes.error} />;
+  } else if (categorias.length === 0) {
+    pantalla = <p>Todavía no hay pasos cargados en el menú.</p>;
+  } else if (armando === false && productos.length > 0) {
+    pantalla = (
       <div className="armar">
         <p className="exito">✅ ¡Hamburguesa agregada a tu pedido!</p>
         <p>Podés confirmar el pedido o armar otra hamburguesa para sumarla.</p>
@@ -295,99 +288,101 @@ function ArmarHamburguesa() {
         </button>
       </div>
     );
-  }
+  } else {
+    const categoria = categorias[pasoActual];
+    const opciones = ingredientesDe(categoria);
+    const elegidos = cantidadEnCategoria(categoria);
+    const cumpleMinimo = elegidos >= categoria.minimo;
+    const esElPrimero = pasoActual === 0;
+    const esElUltimo = pasoActual === categorias.length - 1;
+    const elegidosAhora = itemsElegidos();
 
-  const categoria = categorias[pasoActual];
-  const opciones = ingredientesDe(categoria);
-  const elegidos = cantidadEnCategoria(categoria);
-  const cumpleMinimo = elegidos >= categoria.minimo;
-  const esElPrimero = pasoActual === 0;
-  const esElUltimo = pasoActual === categorias.length - 1;
-  const elegidosAhora = itemsElegidos();
-
-  return (
-    <div className="armar">
-      <div className="banner">
-        <h2>Armá tu hamburguesa</h2>
-        <p>Elegí cada ingrediente, paso a paso.</p>
-      </div>
-
-      {/* En compu: menú a la izquierda y recuadro de la hamburguesa a la derecha.
-      En celular: una sola columna y el recuadro pegado abajo. */}
-      <div className="armar-columnas">
-        <div className="armar-menu">
-          <p className="progreso">
-            Paso {pasoActual + 1} de {categorias.length}
-          </p>
-
-          <section className="paso">
-            <h3>{categoria.nombre}</h3>
-            <p>
-              Elegí entre {categoria.minimo} y {categoria.maximo}. Llevás {elegidos}.
-            </p>
-
-            {cumpleMinimo === false && (
-              <p className="aviso">Te falta elegir al menos {categoria.minimo - elegidos}.</p>
-            )}
-
-            {opciones.length === 0 && <p>No hay ingredientes disponibles en este paso.</p>}
-
-            <ul>
-              {opciones.map(function (ingrediente) {
-                return (
-                  <SelectorIngrediente
-                    key={ingrediente._id}
-                    ingrediente={ingrediente}
-                    cantidad={cantidadElegida(ingrediente._id)}
-                    puedeSumar={puedeSumar(ingrediente)}
-                    puedeRestar={puedeRestar(ingrediente)}
-                    alSumar={function () { sumar(ingrediente); }}
-                    alRestar={function () { restar(ingrediente); }}
-                  />
-                );
-              })}
-            </ul>
-          </section>
-
-          <div className="navegacion-pasos">
-            <button type="button" onClick={irAlAnterior} disabled={esElPrimero}>
-              Anterior
-            </button>
-
-            {esElUltimo === false && (
-              <button type="button" onClick={irAlSiguiente} disabled={cumpleMinimo === false}>
-                Siguiente
-              </button>
-            )}
-          </div>
-
-          <p className="nota">Los precios son estimados: el final lo calcula el sistema al confirmar el pedido.</p>
+    pantalla = (
+      <div className="armar">
+        <div className="banner">
+          <h2>Armá tu hamburguesa</h2>
+          <p>Elegí cada ingrediente, paso a paso.</p>
         </div>
 
-        <aside className="armar-resumen">
-          <DibujoHamburguesa ingredientes={elegidosAhora} />
+        {/* En compu: menú a la izquierda y recuadro de la hamburguesa a la derecha.
+      En celular: una sola columna y el recuadro pegado abajo. */}
+        <div className="armar-columnas">
+          <div className="armar-menu">
+            <p className="progreso">
+              Paso {pasoActual + 1} de {categorias.length}
+            </p>
 
-          <div className="armar-resumen-texto">
-            <h3>Tu hamburguesa</h3>
-            <p className="total">{formatearPrecio(precioDe(elegidosAhora))}</p>
+            <section className="paso">
+              <h3>{categoria.nombre}</h3>
+              <p>
+                Elegí entre {categoria.minimo} y {categoria.maximo}. Llevás {elegidos}.
+              </p>
+
+              {cumpleMinimo === false && (
+                <p className="aviso">Te falta elegir al menos {categoria.minimo - elegidos}.</p>
+              )}
+
+              {opciones.length === 0 && <p>No hay ingredientes disponibles en este paso.</p>}
+
+              <ul>
+                {opciones.map(function (ingrediente) {
+                  return (
+                    <SelectorIngrediente
+                      key={ingrediente._id}
+                      ingrediente={ingrediente}
+                      cantidad={cantidadElegida(ingrediente._id)}
+                      puedeSumar={puedeSumar(ingrediente)}
+                      puedeRestar={puedeRestar(ingrediente)}
+                      alSumar={function () { sumar(ingrediente); }}
+                      alRestar={function () { restar(ingrediente); }}
+                    />
+                  );
+                })}
+              </ul>
+            </section>
+
+            <div className="navegacion-pasos">
+              <button type="button" onClick={irAlAnterior} disabled={esElPrimero}>
+                Anterior
+              </button>
+
+              {esElUltimo === false && (
+                <button type="button" onClick={irAlSiguiente} disabled={cumpleMinimo === false}>
+                  Siguiente
+                </button>
+              )}
+            </div>
+
+            <p className="nota">Los precios son estimados: el final lo calcula el sistema al confirmar el pedido.</p>
           </div>
 
-          <button
-            type="button"
-            className="boton-dorado"
-            onClick={agregarAlPedido}
-            disabled={hamburguesaCompleta() === false}
-          >
-            Agregar al pedido
-          </button>
-        </aside>
-      </div>
+          <aside className="armar-resumen">
+            <DibujoHamburguesa ingredientes={elegidosAhora} />
 
-      <ResumenPedido productos={productos} alQuitar={quitarDelPedido}>
-        {botonConfirmar}
-      </ResumenPedido>
-    </div>
-  );
+            <div className="armar-resumen-texto">
+              <h3>Tu hamburguesa</h3>
+              <p className="total">{formatearPrecio(precioDe(elegidosAhora))}</p>
+            </div>
+
+            <button
+              type="button"
+              className="boton-dorado"
+              onClick={agregarAlPedido}
+              disabled={hamburguesaCompleta() === false}
+            >
+              Agregar al pedido
+            </button>
+          </aside>
+        </div>
+
+        <ResumenPedido productos={productos} alQuitar={quitarDelPedido}>
+          {botonConfirmar}
+        </ResumenPedido>
+      </div>
+    );
+  }
+
+  return pantalla;
 }
 
 export default ArmarHamburguesa;
