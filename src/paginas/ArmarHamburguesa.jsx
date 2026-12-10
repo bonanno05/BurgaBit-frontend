@@ -81,25 +81,17 @@ function ArmarHamburguesa() {
 
   // Cuántas unidades lleva en total de una categoría (para el mínimo y el máximo).
   function cantidadEnCategoria(categoria) {
-    let suma = 0;
     const opciones = ingredientesDe(categoria);
-    for (const ingrediente of opciones) {
-      suma = suma + cantidadElegida(ingrediente._id);
-    }
-    return suma;
+    return opciones.reduce(function (suma, ingrediente) { return suma + cantidadElegida(ingrediente._id); } ,0);
   }
 
   // Cuántas unidades de un ingrediente ya están en las hamburguesas agregadas al pedido.
   function cantidadEnPedido(idIngrediente) {
-    let suma = 0;
-    for (const producto of productos) {
-      for (const item of producto.items) {
-        if (item.ingrediente === idIngrediente) {
-          suma = suma + item.cantidad;
-        }
-      }
-    }
-    return suma;
+    return productos.reduce(function (suma, producto) {
+      return suma + producto.items.reduce(function (sumaProducto, item) {
+        return item.ingrediente === idIngrediente ? sumaProducto + item.cantidad : sumaProducto;
+      } ,0);
+    },0);
   }
   
   // Se puede sumar uno más si no pasa el máximo por ingrediente, el stock ni el máximo de la categoría.
@@ -168,11 +160,7 @@ function ArmarHamburguesa() {
 
   // Precio estimado de una lista de items. El que vale es el que calcula el backend al confirmar.
   function precioDe(items) {
-    let total = 0;
-    for (const item of items) {
-      total = total + item.precio * item.cantidad;
-    }
-    return total;
+    return items.reduce(function (total, item) { return total + item.precio * item.cantidad; } ,0);
   }
 
   // La hamburguesa está completa si tiene al menos un ingrediente y cumple el mínimo de todas las categorías.
