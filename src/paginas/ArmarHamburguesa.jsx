@@ -88,7 +88,7 @@ function ArmarHamburguesa() {
     });
   }
 
-  // Busca en el menú el medallón de un tipo 'carne' o 'pollo'
+  // Busca en el menú el medallón de un tipo 'carne' o 'pollo', si no los encuentra devuelve null
   function buscarMedallon(tipo) {
     for (const ingrediente of ingredientes) {
       if (tipoDeMedallon(ingrediente.nombre) === tipo) {
@@ -426,18 +426,10 @@ function ArmarHamburguesa() {
               <h3>Tu medallón</h3>
               <p>Elegí si tu hamburguesa va con carne o con pollo. No se pueden combinar.</p>
               <div className="navegacion-pasos">
-                <button
-                  type="button"
-                  onClick={function () { elegirMedallon('carne'); }}
-                  disabled={medallonCarne === null || tipoMedallon === 'carne'}
-                >
+                <button type="button" onClick={function () { elegirMedallon('carne'); }} disabled={medallonCarne === null || tipoMedallon === 'carne'}>
                   Carne {medallonCarne !== null && formatearPrecio(medallonCarne.precio)}
                 </button>
-                <button
-                  type="button"
-                  onClick={function () { elegirMedallon('pollo'); }}
-                  disabled={medallonPollo === null || tipoMedallon === 'pollo'}
-                >
+                <button type="button" onClick={function () { elegirMedallon('pollo'); }} disabled={medallonPollo === null || tipoMedallon === 'pollo'}>
                   Pollo {medallonPollo !== null && formatearPrecio(medallonPollo.precio)}
                 </button>
               </div>
