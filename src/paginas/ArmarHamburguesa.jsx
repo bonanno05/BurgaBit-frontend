@@ -41,41 +41,25 @@ function ArmarHamburguesa() {
   // se ejecuta cada vez que cambian los ingredientes (cuando llega el menú) o la selección
   // (ejemplo, cuando el usuario pide crear otra hamburguesa y agregarAlPedido la deja vacía para armar otra)
   useEffect( function() {
-    // este if verifica si no se cargaron los ingredientes. Si no se cargaron, no puede poner el medallon
-    if(ingredientes.length === 0) {
-      return;
-    }
-
-    // si la seleccion tiene algo, salí
-    if (Object.keys(seleccion).length !== 0) {
-      return;
-    }
-    
-    // Busca el primer ingrediente del menú que sea un medallón (de carne, de pollo o el que sea)
-    let medallon = null;
-    for (const ingrediente of ingredientes) {
-      if (medallon === null && esMedallon(ingrediente.nombre)) {
-        medallon = ingrediente;
+    // este if verifica si no se cargaron los ingredientes y si la seleccion tiene algo. Si no se cargaron o hay algo seleccionado, no puede poner el medallon
+    if(ingredientes.length > 0  && Object.keys(seleccion).length === 0) {
+      // Busca el primer ingrediente del menú que sea un medallón (de carne, de pollo o el que sea)
+      let medallon = null;
+      for (const ingrediente of ingredientes) {
+        if (medallon === null && esMedallon(ingrediente.nombre)) {
+          medallon = ingrediente;
+        }
+      }
+      //si encontró un medallón y hay stock, se precarga
+      if (medallon !== null && puedeSumar(medallon)) {
+        // Acá la selección siempre está vacía (lo asegura el control de arriba):
+        // { ...seleccion } es lo mismo que {}. Seria crear una copia de la seleccion
+        const seleccionInicial = { ...seleccion };
+        seleccionInicial[medallon._id] = cantidadElegida(medallon._id) + 1; // agregamos un medallon solo al inicio
+        // se cambia el estado, a la seleccion le asignamos la copia, react redibuja, el dibujo muestra el medallón y Siguiente se habilita
+        setSeleccion(seleccionInicial);
       }
     }
-
-    // si el menú no tiene ningún medallón (por ejemplo, sin stock), arranca vacía
-    if (medallon === null) {
-      return;
-    }
-
-    // si el cliente armó un pedido y quiere agregar otra hamburguesa pero no hay mas stock de los patys, no se pone y el minimo de categorias no lo deja avanzar
-    if(puedeSumar(medallon) === false) {
-      return;
-    }
-
-    // Acá la selección siempre está vacía (lo asegura el control de arriba):
-    // { ...seleccion } es lo mismo que {}. Seria crear una copia de la seleccion
-    const seleccionInicial = { ...seleccion };
-    seleccionInicial[medallon._id] = cantidadElegida(medallon._id) + 1; // agregamos un medallon solo al inicio
-    // se cambia el estado, a la seleccion le asignamos la copia, react redibuja, el dibujo muestra el medallón y Siguiente se habilita
-    setSeleccion(seleccionInicial);
-    
   }, [ingredientes, seleccion]);
 
   // Cada vez que cambian las hamburguesas agregadas (agregar o quitar), se guardan en el navegador.
@@ -258,20 +242,18 @@ function ArmarHamburguesa() {
   }
 
   async function confirmarPedido() {
-    if (productos.length === 0) {
-      return;
-    }
-
-    setEnviando(true);
-    setErrorPedido('');
-    try {
-      await peticionConSesion('/cliente', 'POST', armarCuerpoDelPedido());
-      // El pedido ya está en el backend, lo guardado en el navegador se borra.
-      borrarPedidoGuardado(sesion.idUsuario);
-      navegar('/mis-pedidos', { state: { pedidoConfirmado: true } });
-    } catch (fallo) {
-      setErrorPedido(fallo.message);
-      setEnviando(false);
+    if (productos.length > 0) {
+      setEnviando(true);
+      setErrorPedido('');
+      try {
+        await peticionConSesion('/cliente', 'POST', armarCuerpoDelPedido());
+        // El pedido ya está en el backend, lo guardado en el navegador se borra.
+        borrarPedidoGuardado(sesion.idUsuario);
+        navegar('/mis-pedidos', { state: { pedidoConfirmado: true } });
+      } catch (fallo) {
+        setErrorPedido(fallo.message);
+        setEnviando(false);
+      }
     }
   }
 
