@@ -167,9 +167,7 @@ function ArmarHamburguesa() {
       return false;
     }
 
-    const nombreEnMinuscula = ingrediente.nombre.toLowerCase();
-
-    if (cantidad === 1) {
+    if (cantidad === 1 && esMedallon(ingrediente.nombre)) {
       return false;
     }
 
