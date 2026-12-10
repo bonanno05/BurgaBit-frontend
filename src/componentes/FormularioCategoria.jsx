@@ -29,13 +29,14 @@ function FormularioCategoria(props) {
 
   // true si otra categoría (no la que se edita) ya usa ese nombre.
   function nombreRepetido(nombreLimpio) {
+    let seRepite = false;
     for (const categoria of props.categorias) {
       const esLaMisma = editando && categoria._id === props.categoria._id;
       if (esLaMisma === false && categoria.nombre === nombreLimpio) {
-        return true;
+        seRepite = true;
       }
     }
-    return false;
+    return seRepite;
   }
 
   async function guardar(evento) {
@@ -47,53 +48,42 @@ function FormularioCategoria(props) {
 
     if (nombreLimpio === '') {
       setError('El nombre es obligatorio.');
-      return;
-    }
-    if (nombreRepetido(nombreLimpio)) {
+    } else if (nombreRepetido(nombreLimpio)) {
       setError('Ya existe una categoría con ese nombre.');
-      return;
-    }
-    if (esEnteroDesde(paso, 1) === false) {
+    } else if (esEnteroDesde(paso, 1) === false) {
       setError('El paso tiene que ser un número entero desde 1.');
-      return;
-    }
-    if (esEnteroDesde(minimo, 0) === false) {
+    } else if (esEnteroDesde(minimo, 0) === false) {
       setError('El mínimo tiene que ser un número entero desde 0.');
-      return;
-    }
-    if (esEnteroDesde(maximo, 1) === false) {
+    } else if (esEnteroDesde(maximo, 1) === false) {
       setError('El máximo tiene que ser un número entero desde 1.');
-      return;
-    }
-    if (Number(minimo) > Number(maximo)) {
+    } else if (Number(minimo) > Number(maximo)) {
       setError('El mínimo no puede ser mayor que el máximo.');
-      return;
-    }
+    } else {
+      const cuerpo = {
+        nombre: nombreLimpio,
+        paso: Number(paso),
+        minimo: Number(minimo),
+        maximo: Number(maximo),
+      };
 
-    const cuerpo = {
-      nombre: nombreLimpio,
-      paso: Number(paso),
-      minimo: Number(minimo),
-      maximo: Number(maximo),
-    };
-
-    setEnviando(true);
-    try {
-      let datos;
-      if (editando) {
-        datos = await peticionConSesion('/categorias/' + props.categoria._id, 'PATCH', cuerpo);
-      } else {
-        datos = await peticionConSesion('/categorias', 'POST', cuerpo);
-        setNombre('');
-        setPaso('');
-        setMinimo('');
-        setMaximo('');
+      setEnviando(true);
+      try {
+        let datos;
+        if (editando) {
+          datos = await peticionConSesion('/categorias/' + props.categoria._id, 'PATCH', cuerpo);
+        } else {
+          datos = await peticionConSesion('/categorias', 'POST', cuerpo);
+          setNombre('');
+          setPaso('');
+          setMinimo('');
+          setMaximo('');
+        }
+        props.alGuardar(datos.msg);
+      } catch (fallo) {
+        setError(fallo.message);
+      } finally {
+        setEnviando(false);
       }
-      props.alGuardar(datos.msg);
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setEnviando(false);
     }
   }
 
@@ -160,4 +150,4 @@ function FormularioCategoria(props) {
   );
 }
 
-export default FormularioCategoria;
+export default FormularioCategoria;
