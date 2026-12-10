@@ -21,39 +21,34 @@ function FormularioEmpleado(props) {
 
     if (nombre.trim() === '') {
       setError('El nombre es obligatorio.');
-      return;
-    }
-    if (apellido.trim() === '') {
+    } else if (apellido.trim() === '') {
       setError('El apellido es obligatorio.');
-      return;
-    }
-    if (password.length < 8) {
+    } else if (password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres.');
-      return;
-    }
+    } else {
+      // POST /admin/cocinero o POST /admin/admin, según el rol elegido.
+      let ruta = '/admin/cocinero';
+      if (rol === 'administrador') {
+        ruta = '/admin/admin';
+      }
 
-    // POST /admin/cocinero o POST /admin/admin, según el rol elegido.
-    let ruta = '/admin/cocinero';
-    if (rol === 'administrador') {
-      ruta = '/admin/admin';
-    }
-
-    setEnviando(true);
-    try {
-      const datos = await peticionConSesion(ruta, 'POST', {
-        nombre: nombre.trim(),
-        apellido: apellido.trim(),
-        password: password,
-      });
-      setMailCreado(datos.email);
-      setNombre('');
-      setApellido('');
-      setPassword('');
-      props.alCrear();
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setEnviando(false);
+      setEnviando(true);
+      try {
+        const datos = await peticionConSesion(ruta, 'POST', {
+          nombre: nombre.trim(),
+          apellido: apellido.trim(),
+          password: password,
+        });
+        setMailCreado(datos.email);
+        setNombre('');
+        setApellido('');
+        setPassword('');
+        props.alCrear();
+      } catch (fallo) {
+        setError(fallo.message);
+      } finally {
+        setEnviando(false);
+      }
     }
   }
 
@@ -111,4 +106,4 @@ function FormularioEmpleado(props) {
   );
 }
 
-export default FormularioEmpleado;
+export default FormularioEmpleado;
