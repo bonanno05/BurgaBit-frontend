@@ -11,6 +11,7 @@ import { leerPedidoGuardado, guardarPedido, borrarPedidoGuardado } from '../util
 import Cargando from '../componentes/Cargando';
 import ErrorConReintento from '../componentes/ErrorConReintento';
 import AvisoDemora from '../componentes/AvisoDemora';
+import { tipoDeMedallon } from '../utilidades/medallon';
 
 // La misma regla que MAX_POR_INGREDIENTE en clienteControlador.js del backend.
 const MAXIMO_POR_INGREDIENTE = 3;
@@ -34,6 +35,9 @@ function ArmarHamburguesa() {
   const [errorPedido, setErrorPedido] = useState('');
   // true: se ve el armador paso a paso. false: se ve la pantalla de "hamburguesa agregada".
   const [armando, setArmando] = useState(true);
+  // Qué medallón lleva la hamburguesa: 'carne' o 'pollo'. Se elige al principio del armador.
+  // Arranca en carne, que es el que ya venía precargado.
+  const [tipoMedallon, setTipoMedallon] = useState('carne');
   const navegar = useNavigate();
 
   // La hamburguesa arranca con un medallón ya elegido.
@@ -50,16 +54,10 @@ function ArmarHamburguesa() {
       return;
     }
 
-    // Se busca el medallón por el nombre, igual que el dibujo decide qué capa usar
-    let medallon = null;
-    for (const ingrediente of ingredientes) {
-      const nombreEnMinuscula = ingrediente.nombre.toLowerCase();
-      if (nombreEnMinuscula.includes('medall')) {
-        medallon = ingrediente;
-      }
-    }
-    
-    // si el menú de ingredientes no tiene medallón, por ejemplo si se quedo sin stock, arranca vacía como antes
+    // Se busca el medallón del tipo elegido (carne o pollo) por el nombre, igual que el dibujo decide qué capa usar
+    const medallon = buscarMedallon(tipoMedallon);
+
+    // si el menú de ingredientes no tiene ese medallón, por ejemplo si se quedo sin stock, arranca vacía como antes
     if(medallon === null) {
       return;
     }
@@ -76,7 +74,7 @@ function ArmarHamburguesa() {
     // se cambia el estado, a la seleccion le asignamos la copia, react redibuja, el dibujo muestra el medallón y Siguiente se habilita
     setSeleccion(seleccionInicial);
     
-  }, [ingredientes, seleccion]); // Los ingredientes están para cuando llega el menú del backend y la seleccion para cuando agregarAlPedido la vacía y hay que volver a poner el medallón.
+  }, [ingredientes, seleccion, tipoMedallon]); // Los ingredientes están para cuando llega el menú del backend, la seleccion para cuando agregarAlPedido la vacía y hay que volver a poner el medallón, y el tipo para usar el que eligió el cliente.
 
   // Cada vez que cambian las hamburguesas agregadas (agregar o quitar), se guardan en el navegador.
   useEffect(function () {
@@ -88,6 +86,51 @@ function ArmarHamburguesa() {
     return ingredientes.filter(function (ingrediente) {
       return ingrediente.categoria._id === categoria._id;
     });
+  }
+
+  // Busca en el menú el medallón de un tipo 'carne' o 'pollo'
+  function buscarMedallon(tipo) {
+    for (const ingrediente of ingredientes) {
+      if (tipoDeMedallon(ingrediente.nombre) === tipo) {
+        return ingrediente;
+      }
+    }
+    return null;
+  }
+
+  // Lo que se muestra en un paso: los ingredientes de la categoría menos los medallones del otro tipo.
+  // Así, si eligió carne no ve el de pollo (y al revés) y no los puede combinar.
+  // tipoDeMedallon devuelve null para lo que no es medallón: eso se muestra siempre.
+  function opcionesDe(categoria) {
+    return ingredientesDe(categoria).filter(function (ingrediente) {
+      const tipo = tipoDeMedallon(ingrediente.nombre);
+      return tipo === null || tipo === tipoMedallon;
+    });
+  }
+
+  // El cliente cambia de medallón (botones de arriba del armador).
+  // Se sacan de la selección todos los medallones que tenía y se pone 1 del tipo nuevo,
+  // así nunca quedan carne y pollo juntos. El resto de lo que eligió (queso, verduras…) no se toca.
+  function elegirMedallon(tipo) {
+    if (tipo === tipoMedallon) {
+      return;
+    }
+
+    const nuevaSeleccion = { ...seleccion };
+    for (const ingrediente of ingredientes) {
+      if (tipoDeMedallon(ingrediente.nombre) !== null) {
+        delete nuevaSeleccion[ingrediente._id];
+      }
+    }
+
+    // Se pone el nuevo solo si queda stock (contando lo que ya está en las otras hamburguesas del pedido).
+    const medallon = buscarMedallon(tipo);
+    if (medallon !== null && cantidadEnPedido(medallon._id) < medallon.cantidad) {
+      nuevaSeleccion[medallon._id] = 1;
+    }
+
+    setTipoMedallon(tipo);
+    setSeleccion(nuevaSeleccion);
   }
 
   // Cuántas unidades de un ingrediente lleva la hamburguesa (0 si no lo eligió).
@@ -351,7 +394,10 @@ function ArmarHamburguesa() {
   }
 
   const categoria = categorias[pasoActual];
-  const opciones = ingredientesDe(categoria);
+  const opciones = opcionesDe(categoria);
+  // Los dos medallones para los botones de elegir. null si alguno no está en el menú (sin stock o dado de baja).
+  const medallonCarne = buscarMedallon('carne');
+  const medallonPollo = buscarMedallon('pollo');
   const elegidos = cantidadEnCategoria(categoria);
   const cumpleMinimo = elegidos >= categoria.minimo;
   const esElPrimero = pasoActual === 0;
@@ -372,6 +418,32 @@ function ArmarHamburguesa() {
           <p className="progreso">
             Paso {pasoActual + 1} de {categorias.length}
           </p>
+
+          {/* El botón del tipo elegido queda deshabilitado (ya está puesto) y el que no está en el menú también.
+          Si el menú no tiene ningún medallón, no se muestra. */}
+          {esElPrimero && (medallonCarne !== null || medallonPollo !== null) && (
+            <section className="paso">
+              <h3>Tu medallón</h3>
+              <p>Elegí si tu hamburguesa va con carne o con pollo. No se pueden combinar.</p>
+              <div className="navegacion-pasos">
+                <button
+                  type="button"
+                  onClick={function () { elegirMedallon('carne'); }}
+                  disabled={medallonCarne === null || tipoMedallon === 'carne'}
+                >
+                  Carne {medallonCarne !== null && formatearPrecio(medallonCarne.precio)}
+                </button>
+                <button
+                  type="button"
+                  onClick={function () { elegirMedallon('pollo'); }}
+                  disabled={medallonPollo === null || tipoMedallon === 'pollo'}
+                >
+                  Pollo {medallonPollo !== null && formatearPrecio(medallonPollo.precio)}
+                </button>
+              </div>
+              <p className="nota">Elegiste {tipoMedallon}.</p>
+            </section>
+          )}
 
           <section className="paso">
             <h3>{categoria.nombre}</h3>

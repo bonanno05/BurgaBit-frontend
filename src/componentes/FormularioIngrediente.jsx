@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { esEnteroDesde, esNumeroDesdeCero } from '../utilidades/validaciones';
+import { tipoDeMedallon } from '../utilidades/medallon';
 
 // Formulario para crear un ingrediente (props.ingrediente es null) o para editarlo.
 // Al editar no se puede cambiar la categoría: el backend no lo permite.
@@ -37,6 +38,29 @@ function FormularioIngrediente(props) {
     return false;
   }
 
+  // Se compara el precio que se quiere guardar con el de los otros medallones de la lista:
+  // si es de pollo, tiene que ser menor que todos los de carne; si es de carne, mayor que todos los de pollo.
+  // Devuelve el mensaje de error, o '' si el precio está bien (o si no es un medallón).
+  function errorPrecioMedallon(nombreLimpio, precioNuevo) {
+    const tipo = tipoDeMedallon(nombreLimpio);
+    if (tipo === null) {
+      return '';
+    }
+
+    for (const ingrediente of props.ingredientes) {
+      const esElMismo = editando && ingrediente._id === props.ingrediente._id;
+      const tipoDelOtro = tipoDeMedallon(ingrediente.nombre);
+
+      if (esElMismo === false && tipo === 'pollo' && tipoDelOtro === 'carne' && precioNuevo >= ingrediente.precio) {
+        return 'El medallón de pollo tiene que ser más barato que "' + ingrediente.nombre + '".';
+      }
+      if (esElMismo === false && tipo === 'carne' && tipoDelOtro === 'pollo' && precioNuevo <= ingrediente.precio) {
+        return 'El medallón de carne tiene que ser más caro que "' + ingrediente.nombre + '".';
+      }
+    }
+    return '';
+  }
+
   async function guardar(evento) {
     evento.preventDefault();
     setError('');
@@ -54,6 +78,12 @@ function FormularioIngrediente(props) {
     }
     if (esNumeroDesdeCero(precio) === false) {
       setError('El precio tiene que ser un número desde 0.');
+      return;
+    }
+    // Se revisa después del formato: acá el precio ya es un número válido.
+    const mensajePrecio = errorPrecioMedallon(nombreLimpio, Number(precio));
+    if (mensajePrecio !== '') {
+      setError(mensajePrecio);
       return;
     }
     if (esEnteroDesde(cantidad, 0) === false) {
@@ -168,4 +198,4 @@ function FormularioIngrediente(props) {
   );
 }
 
-export default FormularioIngrediente;
+export default FormularioIngrediente;

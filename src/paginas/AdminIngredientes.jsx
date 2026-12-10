@@ -200,4 +200,4 @@ function AdminIngredientes() {
   );
 }
 
-export default AdminIngredientes;
+export default AdminIngredientes;
