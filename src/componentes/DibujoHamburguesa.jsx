@@ -8,6 +8,7 @@ import lechuga from '../assets/capas/lechuga.webp';
 import pepino from '../assets/capas/pepino.webp';
 import tomate from '../assets/capas/tomate.webp';
 import cebolla from '../assets/capas/cebolla.webp';
+import pollo from '../assets/capas/pollo.webp';
 
 // Dibuja la hamburguesa con una foto por capa, apiladas de abajo hacia arriba.
 // Props:
@@ -16,6 +17,7 @@ import cebolla from '../assets/capas/cebolla.webp';
 
 const IMAGENES = {
   carne: carne,
+  pollo: pollo,
   queso: queso,
   panceta: panceta,
   huevo: huevo,
@@ -30,6 +32,9 @@ const IMAGENES = {
 // Si un ingrediente no coincide con ninguna, no se dibuja (igual aparece en la lista de texto).
 const PALABRAS_POR_CAPA = [
   { tipo: 'panceta', palabras: ['panceta', 'bacon', 'tocino'] },
+  // El pollo va antes que la carne porque se queda con el primer grupo que coincide:
+  // "Medallón de pollo" también dice "medallón", y si se revisara la carne primero se dibujaría como carne.
+  { tipo: 'pollo', palabras: ['pollo'] },
   { tipo: 'carne', palabras: ['medallon', 'medallón', 'carne', 'hamburguesa'] },
   { tipo: 'queso', palabras: ['queso', 'cheddar', 'dambo', 'provoleta', 'mozzarella', 'tybo'] },
   { tipo: 'huevo', palabras: ['huevo'] },
@@ -39,7 +44,7 @@ const PALABRAS_POR_CAPA = [
   { tipo: 'cebolla', palabras: ['cebolla'] },
 ];
 
-// Orden de las capas de abajo hacia arriba (la carne y el queso se intercalan aparte).
+// Orden de las capas de abajo hacia arriba (los medallones y el queso se intercalan aparte).
 const ORDEN = ['panceta', 'huevo', 'lechuga', 'pepino', 'tomate', 'cebolla'];
 
 function tipoDeCapa(nombre) {
@@ -79,13 +84,22 @@ function armarCapas(ingredientes) {
 
   const capas = [];
 
-  // Carne y queso intercalados, como una hamburguesa doble de verdad.
-  const carnes = cantidadDe('carne');
+  // Lista de medallones, primero los de carne y despues los de pollo
+  // Cada uno guarda su propia clave para que React no los confunda.
+  const medallones = [];
+  for (let numero = 0; numero < cantidadDe('carne'); numero++) {
+    medallones.push({ tipo: 'carne', clave: 'carne-' + numero });
+  }
+  for (let numero = 0; numero < cantidadDe('pollo'); numero++) {
+    medallones.push({ tipo: 'pollo', clave: 'pollo-' + numero });
+  }
+
+  // Medallones (de carne o de pollo) y queso intercalados, como una hamburguesa doble de verdad.
   const quesos = cantidadDe('queso');
-  const vueltas = Math.max(carnes, quesos);
+  const vueltas = Math.max(medallones.length, quesos);
   for (let numero = 0; numero < vueltas; numero++) {
-    if (numero < carnes) {
-      capas.push({ tipo: 'carne', clave: 'carne-' + numero });
+    if (numero < medallones.length) {
+      capas.push(medallones[numero]);
     }
     if (numero < quesos) {
       capas.push({ tipo: 'queso', clave: 'queso-' + numero });

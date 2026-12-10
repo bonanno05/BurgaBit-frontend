@@ -891,6 +891,7 @@ td button {
 
 /* Cuánto se hunde cada capa sobre la de abajo (en % del ancho, así funciona igual en grande y en chico). */
 .capa-carne { margin-bottom: -9%; }
+.capa-pollo { margin-bottom: -9%; }
 .capa-queso { margin-bottom: -17%; }
 .capa-panceta { margin-bottom: -10%; }
 .capa-huevo { margin-bottom: -8%; }
