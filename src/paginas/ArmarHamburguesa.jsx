@@ -152,7 +152,7 @@ function ArmarHamburguesa() {
         }
       }
     }
-    
+
     nuevaSeleccion[ingrediente._id] = cantidadElegida(ingrediente._id) + 1;
     setSeleccion(nuevaSeleccion);
   }
@@ -169,7 +169,7 @@ function ArmarHamburguesa() {
 
     const nombreEnMinuscula = ingrediente.nombre.toLowerCase();
 
-    if (cantidad === 1 && nombreEnMinuscula.includes('medall') ) {
+    if (cantidad === 1) {
       return false;
     }
 
