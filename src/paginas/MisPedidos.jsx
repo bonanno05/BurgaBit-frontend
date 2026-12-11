@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
+import { actualizarPorId } from '../utilidades/busqueda';
 import TarjetaPedido from '../componentes/TarjetaPedido';
 import hamburguesaCerca from '../assets/hamburguesa-cerca.webp';
 import Cargando from '../componentes/Cargando';
@@ -45,9 +46,7 @@ function MisPedidos() {
 
         // Se le pasa una función: React le da la lista más nueva (por si cambió mientras se esperaba).
         carga.setDatos(function (anteriores) {
-          return anteriores.map(function (pedido) {
-            return pedido._id === id ? pedidoActualizado : pedido;
-          });
+          return actualizarPorId(anteriores, id, pedidoActualizado);
         });
       } catch (fallo) {
         setError(fallo.message);

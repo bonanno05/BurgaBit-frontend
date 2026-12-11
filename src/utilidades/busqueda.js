@@ -31,3 +31,8 @@ export function buscarPorId(lista, id) {
   }
   return resultado;
 }
+
+// Devuelve una lista nueva donde el elemento con ese id tiene los cambios aplicados.
+export function actualizarPorId(lista, id, cambios) {
+  return lista.map(function (elemento) { return elemento._id === id ? {...elemento, ...cambios} : elemento; });
+}
