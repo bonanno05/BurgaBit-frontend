@@ -11,20 +11,22 @@ export function esEmailValido(texto) {
 
 // true si el texto es un número entero mayor o igual a "desde" (ej.: "2" con desde 1 → true; "1.5" o "" → false)
 export function esEnteroDesde(texto, desde) {
-  if (texto.trim() === '') {
-    return false;
+  let resultado = false;
+  if (texto.trim() !== '') {
+    const numero = Number(texto);
+    resultado = Number.isInteger(numero) && numero >= desde;
   }
-  const numero = Number(texto);
-  return Number.isInteger(numero) && numero >= desde;
+  return resultado;
 }
 
 // true si el texto es un número mayor o igual a 0, puede ser decimal
 export function esNumeroDesdeCero(texto) {
-  if (texto.trim() === '') {
-    return false;
+  let resultado = false;
+  if (texto.trim() !== '') {
+    const numero = Number(texto);
+    resultado = Number.isNaN(numero) === false && numero >= 0;
   }
-  const numero = Number(texto);
-  return Number.isNaN(numero) === false && numero >= 0;
+  return resultado;
 }
 
 // ---------- Errores por campo (Login y Registro) ----------
@@ -33,13 +35,13 @@ export function esNumeroDesdeCero(texto) {
 // Si todo está bien, devuelven un objeto vacío: {}.
 
 function errorDeEmail(email) {
+  let resultado = '';
   if (email.trim() === '') {
-    return 'Falta el email.';
+    resultado = 'Falta el email.';
+  } else if (esEmailValido(email) === false) {
+    resultado = 'El email tiene que tener la forma nombre@mail.com.';
   }
-  if (esEmailValido(email) === false) {
-    return 'El email tiene que tener la forma nombre@mail.com.';
-  }
-  return '';
+  return resultado;
 }
 
 export function erroresDeLogin(email, password) {
