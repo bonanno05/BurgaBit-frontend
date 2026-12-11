@@ -20,3 +20,14 @@ export function personaCoincide(persona, textoBuscado) {
   }
   return resultado;
 }
+
+// Devuelve el elemento de la lista que tiene ese id, o null si no está.
+export function buscarPorId(lista, id) {
+  let resultado = null;
+  for (const item of lista) {
+    if (resultado === null && item._id === id) {
+      resultado = item;
+    }
+  }
+  return resultado;
+}

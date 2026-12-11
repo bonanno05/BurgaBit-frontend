@@ -102,3 +102,14 @@ export function nombreRepetido(lista, nombreLimpio, idQueSeEdita) {
   }
   return seRepite;
 }
+
+// Al escribir en un campo con error, se borra el error de ese campo.
+// Se arma una copia sin ese campo: el estado no se modifica directo.
+export function sacarError(errores, campo) {
+  let resultado= errores;
+  if (errores[campo] !== undefined) {
+    resultado = { ...errores };
+    delete resultado[campo];
+  }
+  return resultado;
+}

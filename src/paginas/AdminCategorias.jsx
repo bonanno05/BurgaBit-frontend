@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useCargarDatos } from '../contexto/useCargarDatos';
+import { buscarPorId } from '../utilidades/busqueda';
 import FormularioCategoria from '../componentes/FormularioCategoria';
 import Cargando from '../componentes/Cargando';
 import ErrorConReintento from '../componentes/ErrorConReintento';
@@ -34,12 +35,7 @@ function AdminCategorias() {
     resultado = <ErrorConReintento mensaje={carga.error} />;
   } else {
     // La categoría que se está editando (o null si se está creando una nueva).
-    let categoriaEditando = null;
-    for (const categoria of categorias) {
-      if (categoria._id === idEditando) {
-        categoriaEditando = categoria;
-      }
-    }
+    const categoriaEditando = buscarPorId(categorias, idEditando);
 
     // La key hace que React cree el formulario de nuevo (con los campos de esa categoría) cada vez que cambia lo que se edita.
     let claveFormulario = 'nueva';

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
 import { formatearPrecio } from '../utilidades/formato';
+import { buscarPorId } from '../utilidades/busqueda';
 import FormularioIngrediente from '../componentes/FormularioIngrediente';
 import Cargando from '../componentes/Cargando';
 import ErrorConReintento from '../componentes/ErrorConReintento';
@@ -81,13 +82,8 @@ function AdminIngredientes() {
 
   // El ingrediente solo trae el id de su categoría: se busca el nombre en la lista de categorías.
   function nombreCategoria(idCategoria) {
-    let nomCategoria = '(sin categoría)';
-    for (const categoria of categorias) {
-      if (categoria._id === idCategoria) {
-        nomCategoria = categoria.nombre;
-      }
-    }
-    return nomCategoria;
+    const categoriaBuscada = buscarPorId(categorias, idCategoria);
+    return categoriaBuscada === null ? '(sin categoría)' : categoriaBuscada.nombre;
   }
 
   // Lo mismo que ve el cliente: sale en el menú solo si está disponible y tiene stock.
@@ -110,12 +106,7 @@ function AdminIngredientes() {
   } else if (cargaCategorias.error !== '') {
     pantalla = <ErrorConReintento mensaje={cargaCategorias.error} />;
   } else {
-    let ingredienteEditando = null;
-    for (const ingrediente of ingredientes) {
-      if (ingrediente._id === idEditando) {
-        ingredienteEditando = ingrediente;
-      }
-    }
+    const ingredienteEditando = buscarPorId(ingredientes, idEditando);
 
     let claveFormulario = 'nuevo';
     if (ingredienteEditando !== null) {
