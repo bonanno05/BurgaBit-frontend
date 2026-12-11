@@ -18,10 +18,7 @@ const ROLES = [
 // contiene lo buscado. textoBuscado ya llega normalizado: se normaliza una sola vez,
 // no una vez por cada usuario.
 function usuarioCoincide(usuario, textoBuscado, rol) {
-  if (rol !== '' && usuario.rol !== rol) {
-    return false;
-  }
-  return personaCoincide(usuario, textoBuscado);
+  return (usuario.rol === rol || rol === '') && personaCoincide(usuario, textoBuscado);
 }
 
 function AdminUsuarios() {
@@ -43,30 +40,25 @@ function AdminUsuarios() {
       pregunta = '¿Volver a activar la cuenta de ' + usuario.nombre + ' ' + usuario.apellido + '?';
     }
     const confirmado = window.confirm(pregunta);
-    if (confirmado === false) {
-      return;
-    }
+    if (confirmado) {
+      setError('');
+      setIdCambiando(usuario._id);
 
-    setError('');
-    setIdCambiando(usuario._id);
+      try {
+        await peticionConSesion('/admin/usuario/' + usuario._id, 'PATCH');
 
-    try {
-      await peticionConSesion('/admin/usuario/' + usuario._id, 'PATCH');
-
-      // La respuesta solo trae un mensaje: se da vuelta isActivo en la copia local.
-      // Con una función, React le pasa la lista más nueva (por si cambió mientras se esperaba).
-      carga.setDatos(function (anteriores) {
-        return anteriores.map(function (otro) {
-          if (otro._id === usuario._id) {
-            return { ...otro, isActivo: !otro.isActivo };
-          }
-          return otro;
+        // La respuesta solo trae un mensaje: se da vuelta isActivo en la copia local.
+        // Con una función, React le pasa la lista más nueva (por si cambió mientras se esperaba).
+        carga.setDatos(function (anteriores) {
+          return anteriores.map(function (otro) {
+            return (otro._id === usuario._id) ? { ...otro, isActivo: !otro.isActivo } : otro;
+          });
         });
-      });
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setIdCambiando('');
+      } catch (fallo) {
+        setError(fallo.message);
+      } finally {
+        setIdCambiando('');
+      }
     }
   }
 
@@ -78,103 +70,104 @@ function AdminUsuarios() {
     setRolElegido(evento.target.value);
   }
 
+  let pantalla;
+
   if (carga.cargando) {
-    return <Cargando texto="Cargando los usuarios…" />;
-  }
+    pantalla = <Cargando texto="Cargando los usuarios…" />;
+  } else if (carga.error !== '') {
+    pantalla = <ErrorConReintento mensaje={carga.error} />;
+  } else {
+    // La lista que se ve NO es otro estado: se calcula en cada dibujo a partir de la lista
+    // completa y de los filtros (valor derivado). Así nunca queda desactualizada.
+    const textoBuscado = normalizarTexto(busqueda);
+    const usuariosVisibles = usuarios.filter(function (usuario) {
+      return usuarioCoincide(usuario, textoBuscado, rolElegido);
+    });
 
-  // Si no se pudo traer la lista, se muestra el error solo (y no "Mostrando 0 de 0").
-  if (carga.error !== '') {
-    return <ErrorConReintento mensaje={carga.error} />;
-  }
+    pantalla = (
+      <div className="admin-usuarios">
+        <h2>Usuarios</h2>
 
-  // La lista que se ve NO es otro estado: se calcula en cada dibujo a partir de la lista
-  // completa y de los filtros (valor derivado). Así nunca queda desactualizada.
-  const textoBuscado = normalizarTexto(busqueda);
-  const usuariosVisibles = usuarios.filter(function (usuario) {
-    return usuarioCoincide(usuario, textoBuscado, rolElegido);
-  });
+        <FormularioEmpleado alCrear={carga.recargar} />
 
-  return (
-    <div className="admin-usuarios">
-      <h2>Usuarios</h2>
+        {error !== '' && <p className="error">{error}</p>}
 
-      <FormularioEmpleado alCrear={carga.recargar} />
+        <div className="filtro">
+          <label>
+            Buscar
+            <input
+              type="search"
+              value={busqueda}
+              onChange={cambiarBusqueda}
+              placeholder="Nombre, apellido o email"
+            />
+          </label>
 
-      {error !== '' && <p className="error">{error}</p>}
+          <label>
+            Rol
+            <select value={rolElegido} onChange={cambiarRol}>
+              <option value="">Todos</option>
+              {ROLES.map(function (rol) {
+                return (
+                  <option key={rol.valor} value={rol.valor}>
+                    {rol.texto}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+        </div>
 
-      <div className="filtro">
-        <label>
-          Buscar
-          <input
-            type="search"
-            value={busqueda}
-            onChange={cambiarBusqueda}
-            placeholder="Nombre, apellido o email"
-          />
-        </label>
+        <p className="nota">
+          Mostrando {usuariosVisibles.length} de {usuarios.length} usuarios.
+        </p>
 
-        <label>
-          Rol
-          <select value={rolElegido} onChange={cambiarRol}>
-            <option value="">Todos</option>
-            {ROLES.map(function (rol) {
-              return (
-                <option key={rol.valor} value={rol.valor}>
-                  {rol.texto}
-                </option>
-              );
-            })}
-          </select>
-        </label>
+        {usuariosVisibles.length === 0 && <p>Ningún usuario coincide con la búsqueda.</p>}
+        {usuariosVisibles.length > 0 && (
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {usuariosVisibles.map(function (usuario) {
+                const esUnoMismo = usuario._id === sesion.idUsuario;
+
+                return (
+                  <tr key={usuario._id}>
+                    <td data-label="Nombre">{usuario.nombre} {usuario.apellido}</td>
+                    <td data-label="Email">{usuario.email}</td>
+                    <td data-label="Rol">{usuario.rol}</td>
+                    <td data-label="Estado">{usuario.isActivo ? 'Activa' : 'Desactivada'}</td>
+                    <td className="acciones">
+                      {esUnoMismo && <span>(tu cuenta)</span>}
+                      {esUnoMismo === false && (
+                        <button
+                          type="button"
+                          className={usuario.isActivo ? 'boton-peligro' : ''}
+                          onClick={function () { cambiarActivo(usuario); }}
+                          disabled={idCambiando === usuario._id}
+                        >
+                          {usuario.isActivo ? 'Desactivar' : 'Activar'}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
+    );
+  }
 
-      <p className="nota">
-        Mostrando {usuariosVisibles.length} de {usuarios.length} usuarios.
-      </p>
-
-      {usuariosVisibles.length === 0 && <p>Ningún usuario coincide con la búsqueda.</p>}
-      {usuariosVisibles.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Email</th>
-              <th>Rol</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {usuariosVisibles.map(function (usuario) {
-              const esUnoMismo = usuario._id === sesion.idUsuario;
-
-              return (
-                <tr key={usuario._id}>
-                  <td data-label="Nombre">{usuario.nombre} {usuario.apellido}</td>
-                  <td data-label="Email">{usuario.email}</td>
-                  <td data-label="Rol">{usuario.rol}</td>
-                  <td data-label="Estado">{usuario.isActivo ? 'Activa' : 'Desactivada'}</td>
-                  <td className="acciones">
-                    {esUnoMismo && <span>(tu cuenta)</span>}
-                    {esUnoMismo === false && (
-                      <button
-                        type="button"
-                        className={usuario.isActivo ? 'boton-peligro' : ''}
-                        onClick={function () { cambiarActivo(usuario); }}
-                        disabled={idCambiando === usuario._id}
-                      >
-                        {usuario.isActivo ? 'Desactivar' : 'Activar'}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
+  return pantalla;
 }
 
-export default AdminUsuarios;
+export default AdminUsuarios;

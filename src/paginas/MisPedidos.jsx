@@ -35,80 +35,75 @@ function MisPedidos() {
 
   async function cancelarPedido(id) {
     const confirmado = window.confirm('¿Seguro que querés cancelar este pedido?');
-    if (confirmado === false) {
-      return;
-    }
+    if (confirmado) {
+      setError('');
+      setAvisoConfirmado(false);
+      setIdCancelando(id);
 
-    setError('');
-    setAvisoConfirmado(false);
-    setIdCancelando(id);
+      try {
+        const pedidoActualizado = await peticionConSesion('/cliente/' + id + '/cancelar', 'PATCH');
 
-    try {
-      const pedidoActualizado = await peticionConSesion('/cliente/' + id + '/cancelar', 'PATCH');
-
-      // Se le pasa una función: React le da la lista más nueva (por si cambió mientras se esperaba).
-      carga.setDatos(function (anteriores) {
-        return anteriores.map(function (pedido) {
-          if (pedido._id === id) {
-            return pedidoActualizado;
-          }
-          return pedido;
+        // Se le pasa una función: React le da la lista más nueva (por si cambió mientras se esperaba).
+        carga.setDatos(function (anteriores) {
+          return anteriores.map(function (pedido) {
+            return pedido._id === id ? pedidoActualizado : pedido;
+          });
         });
-      });
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setIdCancelando('');
+      } catch (fallo) {
+        setError(fallo.message);
+      } finally {
+        setIdCancelando('');
+      }
     }
   }
 
+  let pantalla;
   if (carga.cargando) {
-    return <Cargando texto="Cargando tus pedidos…" />;
+    pantalla = <Cargando texto="Cargando tus pedidos…" />;
+  } else if (carga.error !== '') {
+    pantalla = <ErrorConReintento mensaje={carga.error} />;
+  } else {
+    pantalla = (
+      <div className="mis-pedidos">
+        <h2>Mis pedidos</h2>
+        {avisoConfirmado && (
+          <p className="exito">
+            ✅ ¡Pedido confirmado! Lo vas a ver acá abajo como Pendiente. Recargá la página para ver cuando la cocina lo empiece a preparar.
+          </p>
+        )}
+        {error !== '' && <p className="error">{error}</p>}
+
+        {pedidos.length === 0 && (
+          <div className="sin-pedidos">
+            <img src={hamburguesaCerca} alt="" />
+            <p>Todavía no hiciste ningún pedido.</p>
+            <Link to="/armar">Armar mi primera hamburguesa</Link>
+          </div>
+        )}
+
+        {pedidos.map(function (pedido) {
+          return (
+            <TarjetaPedido key={pedido._id} pedido={pedido}>
+              {pedido.estado === 'Pendiente' && (
+                <button
+                  type="button"
+                  className="boton-peligro"
+                  onClick={function () { cancelarPedido(pedido._id); }}
+                  disabled={idCancelando === pedido._id}
+                >
+                  {idCancelando === pedido._id ? 'Cancelando…' : 'Cancelar pedido'}
+                </button>
+              )}
+
+              {idCancelando === pedido._id && <AvisoDemora />}
+            </TarjetaPedido>
+          );
+        })}
+      </div>
+    );
   }
 
-  // Si no se pudo traer la lista, se muestra el error solo (y no "Todavía no hiciste ningún pedido").
-  if (carga.error !== '') {
-    return <ErrorConReintento mensaje={carga.error} />;
-  }
-
-  return (
-    <div className="mis-pedidos">
-      <h2>Mis pedidos</h2>
-      {avisoConfirmado && (
-        <p className="exito">
-          ✅ ¡Pedido confirmado! Lo vas a ver acá abajo como Pendiente. Recargá la página para ver cuando la cocina lo empiece a preparar.
-        </p>
-      )}
-      {error !== '' && <p className="error">{error}</p>}
-
-      {pedidos.length === 0 && (
-        <div className="sin-pedidos">
-          <img src={hamburguesaCerca} alt="" />
-          <p>Todavía no hiciste ningún pedido.</p>
-          <Link to="/armar">Armar mi primera hamburguesa</Link>
-        </div>
-      )}
-
-      {pedidos.map(function (pedido) {
-        return (
-          <TarjetaPedido key={pedido._id} pedido={pedido}>
-            {pedido.estado === 'Pendiente' && (
-              <button
-                type="button"
-                className="boton-peligro"
-                onClick={function () { cancelarPedido(pedido._id); }}
-                disabled={idCancelando === pedido._id}
-              >
-                {idCancelando === pedido._id ? 'Cancelando…' : 'Cancelar pedido'}
-              </button>
-            )}
-
-            {idCancelando === pedido._id && <AvisoDemora />}
-          </TarjetaPedido>
-        );
-      })}
-    </div>
-  );
+  return pantalla;
 }
 
 export default MisPedidos;
