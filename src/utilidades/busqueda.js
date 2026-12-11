@@ -20,3 +20,19 @@ export function personaCoincide(persona, textoBuscado) {
   }
   return resultado;
 }
+
+// Devuelve el elemento de la lista que tiene ese id, o null si no está.
+export function buscarPorId(lista, id) {
+  let resultado = null;
+  for (const item of lista) {
+    if (resultado === null && item._id === id) {
+      resultado = item;
+    }
+  }
+  return resultado;
+}
+
+// Devuelve una lista nueva donde el elemento con ese id tiene los cambios aplicados.
+export function actualizarPorId(lista, id, cambios) {
+  return lista.map(function (elemento) { return elemento._id === id ? {...elemento, ...cambios} : elemento; });
+}

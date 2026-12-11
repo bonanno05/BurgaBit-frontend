@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usePeticionConSesion } from '../contexto/usePeticionConSesion';
 import { useCargarDatos } from '../contexto/useCargarDatos';
+import { actualizarPorId } from '../utilidades/busqueda';
 import TarjetaPedido from '../componentes/TarjetaPedido';
 import Cargando from '../componentes/Cargando';
 import ErrorConReintento from '../componentes/ErrorConReintento';
@@ -49,7 +50,7 @@ function Cocina() {
           // Ya no está activo: sale de la lista de la cocina.
           nuevaLista = anteriores.filter(function (pedido) { return pedido._id !== id; });
         } else {
-          nuevaLista = anteriores.map(function (pedido) { return (pedido._id === id) ? { ...pedido, estado: nuevoEstado } : pedido; });
+          nuevaLista = actualizarPorId(anteriores, id, { estado: nuevoEstado });
         }
         return nuevaLista;
       });

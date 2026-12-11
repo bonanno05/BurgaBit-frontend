@@ -2,7 +2,7 @@ import { useState, useContext } from 'react';
 import { Link } from 'react-router';
 import { SesionContexto } from '../contexto/SesionContexto';
 import { iniciarSesion } from '../servicios/authServicio';
-import { erroresDeLogin, hayErrores } from '../utilidades/validaciones';
+import { erroresDeLogin, hayErrores, sacarError } from '../utilidades/validaciones';
 import AvisoDemora from '../componentes/AvisoDemora';
 
 function Login() {
@@ -13,24 +13,14 @@ function Login() {
   const [errores, setErrores] = useState({});
   const sesion = useContext(SesionContexto);
 
-  // Al escribir en un campo con error, se borra el error de ese campo.
-  // Se arma una copia sin ese campo: el estado no se modifica directo.
-  function sacarError(campo) {
-    if (errores[campo] !== undefined) {
-      const nuevosErrores = { ...errores };
-      delete nuevosErrores[campo];
-      setErrores(nuevosErrores);
-    }
-  }
-
   function cambiarEmail(evento) {
     setEmail(evento.target.value);
-    sacarError('email');
+    setErrores(sacarError(errores, 'email'));
   }
 
   function cambiarPassword(evento) {
     setPassword(evento.target.value);
-    sacarError('password');
+    setErrores(sacarError(errores, 'password'));
   }
 
   async function enviarFormulario(evento) {

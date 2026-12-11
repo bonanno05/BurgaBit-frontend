@@ -44,6 +44,8 @@ const PALABRAS_POR_CAPA = [
   { tipo: 'cebolla', palabras: ['cebolla'] },
 ];
 
+// Tipos de medallón con foto propia, en el orden en que se apilan.
+const TIPOS_MEDALLON = ['carne', 'pollo'];
 // Orden de las capas de abajo hacia arriba (los medallones y el queso se intercalan aparte).
 const ORDEN = ['panceta', 'huevo', 'lechuga', 'pepino', 'tomate', 'cebolla'];
 
@@ -86,14 +88,13 @@ function armarCapas(ingredientes) {
 
   const capas = [];
 
-  // Lista de medallones, primero los de carne y despues los de pollo
+  // Lista de medallones, en el orden de TIPOS_MEDALLON 
   // Cada uno guarda su propia clave para que React no los confunda.
   const medallones = [];
-  for (let numero = 0; numero < cantidadDe('carne'); numero++) {
-    medallones.push({ tipo: 'carne', clave: 'carne-' + numero });
-  }
-  for (let numero = 0; numero < cantidadDe('pollo'); numero++) {
-    medallones.push({ tipo: 'pollo', clave: 'pollo-' + numero });
+  for (const tipo of TIPOS_MEDALLON) {
+    for (let numero = 0; numero < cantidadDe(tipo); numero++) {
+      medallones.push({ tipo: tipo, clave: tipo + '-' + numero });
+    }
   }
 
   // Medallones (de carne o de pollo) y queso intercalados, como una hamburguesa doble de verdad.

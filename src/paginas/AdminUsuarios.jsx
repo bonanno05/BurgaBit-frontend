@@ -5,7 +5,7 @@ import { useCargarDatos } from '../contexto/useCargarDatos';
 import FormularioEmpleado from '../componentes/FormularioEmpleado';
 import Cargando from '../componentes/Cargando';
 import ErrorConReintento from '../componentes/ErrorConReintento';
-import { normalizarTexto, personaCoincide } from '../utilidades/busqueda';
+import { normalizarTexto, personaCoincide, actualizarPorId } from '../utilidades/busqueda';
 
 // Opciones del desplegable de rol. "valor" es el rol como lo guarda el backend.
 const ROLES = [
@@ -50,9 +50,7 @@ function AdminUsuarios() {
         // La respuesta solo trae un mensaje: se da vuelta isActivo en la copia local.
         // Con una función, React le pasa la lista más nueva (por si cambió mientras se esperaba).
         carga.setDatos(function (anteriores) {
-          return anteriores.map(function (otro) {
-            return (otro._id === usuario._id) ? { ...otro, isActivo: !otro.isActivo } : otro;
-          });
+          return actualizarPorId(anteriores, usuario._id, { isActivo: !usuario.isActivo });
         });
       } catch (fallo) {
         setError(fallo.message);

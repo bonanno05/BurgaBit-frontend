@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { SesionContexto } from '../contexto/SesionContexto';
 import { registrarse, iniciarSesion } from '../servicios/authServicio';
 import AvisoDemora from '../componentes/AvisoDemora';
-import { erroresDeRegistro, hayErrores } from '../utilidades/validaciones';
+import { erroresDeRegistro, hayErrores, sacarError } from '../utilidades/validaciones';
 
 function Registro() {
   const [nombre, setNombre] = useState('');
@@ -16,37 +16,29 @@ function Registro() {
   const [errores, setErrores] = useState({});
   const sesion = useContext(SesionContexto);
 
-  function sacarError(campo) {
-    if (errores[campo] !== undefined) {
-      const nuevosErrores = { ...errores };
-      delete nuevosErrores[campo];
-      setErrores(nuevosErrores);
-    }
-  }
-
   function cambiarNombre(evento) {
     setNombre(evento.target.value);
-    sacarError('nombre');
+    setErrores(sacarError(errores, 'nombre'));
   }
 
   function cambiarApellido(evento) {
     setApellido(evento.target.value);
-    sacarError('apellido');
+    setErrores(sacarError(errores, 'apellido'));
   }
 
   function cambiarEmail(evento) {
     setEmail(evento.target.value);
-    sacarError('email');
+    setErrores(sacarError(errores, 'email'));
   }
 
   function cambiarPassword(evento) {
     setPassword(evento.target.value);
-    sacarError('password');
+    setErrores(sacarError(errores, 'password'));
   }
 
   function cambiarRepetirPassword(evento) {
     setRepetirPassword(evento.target.value);
-    sacarError('repetirPassword');
+    setErrores(sacarError(errores, 'repetirPassword'));
   }
 
   async function enviarFormulario(evento) {
