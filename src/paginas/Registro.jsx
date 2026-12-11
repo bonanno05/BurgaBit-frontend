@@ -17,12 +17,11 @@ function Registro() {
   const sesion = useContext(SesionContexto);
 
   function sacarError(campo) {
-    if (errores[campo] === undefined) {
-      return;
+    if (errores[campo] !== undefined) {
+      const nuevosErrores = { ...errores };
+      delete nuevosErrores[campo];
+      setErrores(nuevosErrores);
     }
-    const nuevosErrores = { ...errores };
-    delete nuevosErrores[campo];
-    setErrores(nuevosErrores);
   }
 
   function cambiarNombre(evento) {
@@ -62,22 +61,20 @@ function Registro() {
     });
     setErrores(nuevosErrores);
     setError('');
-    if (hayErrores(nuevosErrores)) {
-      return;
-    }
+    if (!hayErrores(nuevosErrores)) {
+      setCargando(true);
 
-    setCargando(true);
+      const emailLimpio = email.trim().toLowerCase();
 
-    const emailLimpio = email.trim().toLowerCase();
-
-    try {
-      await registrarse(nombre.trim(), apellido.trim(), emailLimpio, password);
-      const token = await iniciarSesion(emailLimpio, password);
-      sesion.guardarSesion(token);
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setCargando(false);
+      try {
+        await registrarse(nombre.trim(), apellido.trim(), emailLimpio, password);
+        const token = await iniciarSesion(emailLimpio, password);
+        sesion.guardarSesion(token);
+      } catch (fallo) {
+        setError(fallo.message);
+      } finally {
+        setCargando(false);
+      }
     }
   }
 
@@ -131,4 +128,4 @@ function Registro() {
   );
 }
 
-export default Registro;
+export default Registro;

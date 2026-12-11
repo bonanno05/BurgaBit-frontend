@@ -58,24 +58,21 @@ function AdminIngredientes() {
     const texto = window.prompt('¿Cuántas unidades de ' + ingrediente.nombre + ' sumás al stock?');
 
     // null: tocó "Cancelar" en la ventanita.
-    if (texto === null) {
-      return;
+    if (texto !== null) {
+      const unidades = Number(texto);
+      if (Number.isInteger(unidades) === false || unidades <= 0) {
+        setError('Para reponer, escribí un número entero mayor que 0.');
+      } else {
+        cambiarIngrediente(ingrediente._id, '/ingredientes/' + ingrediente._id + '/stock', 'PATCH', { cantidad: unidades });
+      }
     }
-    const unidades = Number(texto);
-    if (Number.isInteger(unidades) === false || unidades <= 0) {
-      setError('Para reponer, escribí un número entero mayor que 0.');
-      return;
-    }
-
-    cambiarIngrediente(ingrediente._id, '/ingredientes/' + ingrediente._id + '/stock', 'PATCH', { cantidad: unidades });
   }
 
   function darDeBaja(ingrediente) {
     const confirmado = window.confirm('¿Dar de baja ' + ingrediente.nombre + '? Deja de aparecer en el menú.');
-    if (confirmado === false) {
-      return;
+    if (confirmado) {
+      cambiarIngrediente(ingrediente._id, '/ingredientes/' + ingrediente._id, 'DELETE');
     }
-    cambiarIngrediente(ingrediente._id, '/ingredientes/' + ingrediente._id, 'DELETE');
   }
 
   function reactivar(ingrediente) {
@@ -84,120 +81,121 @@ function AdminIngredientes() {
 
   // El ingrediente solo trae el id de su categoría: se busca el nombre en la lista de categorías.
   function nombreCategoria(idCategoria) {
+    let nomCategoria = '(sin categoría)';
     for (const categoria of categorias) {
       if (categoria._id === idCategoria) {
-        return categoria.nombre;
+        nomCategoria = categoria.nombre;
       }
     }
-    return '(sin categoría)';
+    return nomCategoria;
   }
 
   // Lo mismo que ve el cliente: sale en el menú solo si está disponible y tiene stock.
   function estadoEnMenu(ingrediente) {
+    let estado = 'En el menú';
     if (ingrediente.isDisponible === false) {
-      return 'Dado de baja';
+      estado = 'Dado de baja';
+    } else if (ingrediente.cantidad === 0) {
+      estado = 'Sin stock';
     }
-    if (ingrediente.cantidad === 0) {
-      return 'Sin stock';
-    }
-    return 'En el menú';
+    return estado;
   }
+
+  let pantalla;
 
   if (cargaIngredientes.cargando || cargaCategorias.cargando) {
-    return <Cargando texto="Cargando los ingredientes…" />;
-  }
-
-  // Si no se pudo traer alguna de las dos listas, se muestra el error solo.
-  if (cargaIngredientes.error !== '') {
-    return <ErrorConReintento mensaje={cargaIngredientes.error} />;
-  }
-  if (cargaCategorias.error !== '') {
-    return <ErrorConReintento mensaje={cargaCategorias.error} />;
-  }
-
-  let ingredienteEditando = null;
-  for (const ingrediente of ingredientes) {
-    if (ingrediente._id === idEditando) {
-      ingredienteEditando = ingrediente;
+    pantalla = <Cargando texto="Cargando los ingredientes…" />;
+  } else if (cargaIngredientes.error !== '') {
+    pantalla = <ErrorConReintento mensaje={cargaIngredientes.error} />;
+  } else if (cargaCategorias.error !== '') {
+    pantalla = <ErrorConReintento mensaje={cargaCategorias.error} />;
+  } else {
+    let ingredienteEditando = null;
+    for (const ingrediente of ingredientes) {
+      if (ingrediente._id === idEditando) {
+        ingredienteEditando = ingrediente;
+      }
     }
+
+    let claveFormulario = 'nuevo';
+    if (ingredienteEditando !== null) {
+      claveFormulario = ingredienteEditando._id;
+    }
+
+    pantalla = (
+      <div className="admin-ingredientes">
+        <h2>Ingredientes</h2>
+
+        <FormularioIngrediente
+          key={claveFormulario}
+          ingrediente={ingredienteEditando}
+          ingredientes={ingredientes}
+          categorias={categorias}
+          alGuardar={ingredienteGuardado}
+          alCancelar={cancelarEdicion}
+        />
+
+        {aviso !== '' && <p className="exito">{aviso}</p>}
+        {error !== '' && <p className="error">{error}</p>}
+
+        {ingredientes.length === 0 && <p>Todavía no hay ingredientes.</p>}
+
+        {ingredientes.length > 0 && (
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {ingredientes.map(function (ingrediente) {
+                const ocupado = idCambiando === ingrediente._id;
+
+                return (
+                  <tr key={ingrediente._id}>
+                    <td data-label="Nombre">{ingrediente.nombre}</td>
+                    <td data-label="Categoría">{nombreCategoria(ingrediente.categoria)}</td>
+                    <td data-label="Precio">{formatearPrecio(ingrediente.precio)}</td>
+                    <td data-label="Stock">{ingrediente.cantidad}</td>
+                    <td data-label="Estado">{estadoEnMenu(ingrediente)}</td>
+                    <td className="acciones">
+                      <button
+                        type="button"
+                        onClick={function () { empezarEdicion(ingrediente._id); }}
+                        disabled={idEditando === ingrediente._id || ocupado}
+                      >
+                        Editar
+                      </button>
+                      <button type="button" onClick={function () { reponer(ingrediente); }} disabled={ocupado}>
+                        Reponer
+                      </button>
+                      {ingrediente.isDisponible && (
+                        <button type="button" className="boton-peligro" onClick={function () { darDeBaja(ingrediente); }} disabled={ocupado}>
+                          Dar de baja
+                        </button>
+                      )}
+                      {ingrediente.isDisponible === false && (
+                        <button type="button" onClick={function () { reactivar(ingrediente); }} disabled={ocupado}>
+                          Reactivar
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+    );
   }
 
-  let claveFormulario = 'nuevo';
-  if (ingredienteEditando !== null) {
-    claveFormulario = ingredienteEditando._id;
-  }
-
-  return (
-    <div className="admin-ingredientes">
-      <h2>Ingredientes</h2>
-
-      <FormularioIngrediente
-        key={claveFormulario}
-        ingrediente={ingredienteEditando}
-        ingredientes={ingredientes}
-        categorias={categorias}
-        alGuardar={ingredienteGuardado}
-        alCancelar={cancelarEdicion}
-      />
-
-      {aviso !== '' && <p className="exito">{aviso}</p>}
-      {error !== '' && <p className="error">{error}</p>}
-
-      {ingredientes.length === 0 && <p>Todavía no hay ingredientes.</p>}
-
-      {ingredientes.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Categoría</th>
-              <th>Precio</th>
-              <th>Stock</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {ingredientes.map(function (ingrediente) {
-              const ocupado = idCambiando === ingrediente._id;
-
-              return (
-                <tr key={ingrediente._id}>
-                  <td data-label="Nombre">{ingrediente.nombre}</td>
-                  <td data-label="Categoría">{nombreCategoria(ingrediente.categoria)}</td>
-                  <td data-label="Precio">{formatearPrecio(ingrediente.precio)}</td>
-                  <td data-label="Stock">{ingrediente.cantidad}</td>
-                  <td data-label="Estado">{estadoEnMenu(ingrediente)}</td>
-                  <td className="acciones">
-                    <button
-                      type="button"
-                      onClick={function () { empezarEdicion(ingrediente._id); }}
-                      disabled={idEditando === ingrediente._id || ocupado}
-                    >
-                      Editar
-                    </button>
-                    <button type="button" onClick={function () { reponer(ingrediente); }} disabled={ocupado}>
-                      Reponer
-                    </button>
-                    {ingrediente.isDisponible && (
-                      <button type="button" className="boton-peligro" onClick={function () { darDeBaja(ingrediente); }} disabled={ocupado}>
-                        Dar de baja
-                      </button>
-                    )}
-                    {ingrediente.isDisponible === false && (
-                      <button type="button" onClick={function () { reactivar(ingrediente); }} disabled={ocupado}>
-                        Reactivar
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
+  return pantalla;
 }
 
 export default AdminIngredientes;

@@ -5,16 +5,16 @@ import PaginaError from '../paginas/PaginaError';
 
 function RutaProtegida(props) {
   const sesion = useContext(SesionContexto);
-
+  let resultado;
   if (sesion.token === null) {
-    return <Navigate to="/login" replace />;
+    resultado = <Navigate to="/login" replace />;
+  } else if (props.rolesPermitidos.includes(sesion.rol) === false) {
+    resultado = <PaginaError codigo={403} />;
+  } else {
+    resultado = props.children;
   }
 
-  if (props.rolesPermitidos.includes(sesion.rol) === false) {
-    return <PaginaError codigo={403} />;
-  }
-
-  return props.children;
+  return resultado;
 }
 
 export default RutaProtegida;

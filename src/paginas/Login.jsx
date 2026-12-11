@@ -16,12 +16,11 @@ function Login() {
   // Al escribir en un campo con error, se borra el error de ese campo.
   // Se arma una copia sin ese campo: el estado no se modifica directo.
   function sacarError(campo) {
-    if (errores[campo] === undefined) {
-      return;
+    if (errores[campo] !== undefined) {
+      const nuevosErrores = { ...errores };
+      delete nuevosErrores[campo];
+      setErrores(nuevosErrores);
     }
-    const nuevosErrores = { ...errores };
-    delete nuevosErrores[campo];
-    setErrores(nuevosErrores);
   }
 
   function cambiarEmail(evento) {
@@ -41,18 +40,16 @@ function Login() {
     const nuevosErrores = erroresDeLogin(email, password);
     setErrores(nuevosErrores);
     setError('');
-    if (hayErrores(nuevosErrores)) {
-      return;
-    }
-
-    setCargando(true);
-    try {
-      const token = await iniciarSesion(email.trim().toLowerCase(), password);
-      sesion.guardarSesion(token);
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setCargando(false);
+    if (!hayErrores(nuevosErrores)) {
+      setCargando(true);
+      try {
+        const token = await iniciarSesion(email.trim().toLowerCase(), password);
+        sesion.guardarSesion(token);
+      } catch (fallo) {
+        setError(fallo.message);
+      } finally {
+        setCargando(false);
+      }
     }
   }
 

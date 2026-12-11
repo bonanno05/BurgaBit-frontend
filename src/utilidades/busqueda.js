@@ -9,12 +9,14 @@ export function normalizarTexto(texto) {
 // Si no hay búsqueda, coincide siempre.
 // un pedido donde el cliente se borró de la base llega null, no coincide con ninguna búsqueda.
 export function personaCoincide(persona, textoBuscado) {
+  let resultado;
   if (textoBuscado === '') {
-    return true;
+    resultado = true;
+  } else if (persona === null || persona === undefined) {
+    resultado = false;
+  } else {
+    const textoDeLaPersona = normalizarTexto(persona.nombre + ' ' + persona.apellido + ' ' + persona.email);
+    resultado = textoDeLaPersona.includes(textoBuscado);
   }
-  if (persona === null || persona === undefined) {
-    return false;
-  }
-  const textoDeLaPersona = normalizarTexto(persona.nombre + ' ' + persona.apellido + ' ' + persona.email);
-  return textoDeLaPersona.includes(textoBuscado);
+  return resultado;
 }

@@ -19,15 +19,15 @@ function AvisoDemora() {
     };
   }, []);
 
-  if (tardando === false) {
-    return null;
+  let resultado = null;
+  if (tardando) {
+    resultado = (
+      <p className="aviso-demora">
+        Está tardando más de lo normal, servidor despertándose.
+      </p>
+    );
   }
-
-  return (
-    <p className="aviso-demora">
-      Está tardando más de lo normal, servidor despertándose.
-    </p>
-  );
+  return resultado;
 }
 
 export default AvisoDemora;
