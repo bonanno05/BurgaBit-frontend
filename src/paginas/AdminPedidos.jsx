@@ -19,23 +19,20 @@ const PERIODOS = [
 // o null si se muestran todos. "Hoy" arranca a las 00:00 de hoy (hora de la compu);
 // "Últimos 7 días" arranca a las 00:00 de hace 6 días (hoy + los 6 anteriores).
 function inicioDelPeriodo(periodo) {
-  if (periodo === 'todos') {
-    return null;
-  }
-  const inicio = new Date();
-  inicio.setHours(0, 0, 0, 0);
-  if (periodo === 'semana') {
-    inicio.setDate(inicio.getDate() - 6);
+  let inicio = null;
+  if (periodo !== 'todos') {
+    inicio = new Date();
+    inicio.setHours(0, 0, 0, 0);
+    if (periodo === 'semana') {
+      inicio.setDate(inicio.getDate() - 6);
+    }
   }
   return inicio;
 }
 
 // true si el pedido se hizo desde "inicio" en adelante (null = cualquier fecha).
 function pedidoEnPeriodo(pedido, inicio) {
-  if (inicio === null) {
-    return true;
-  }
-  return new Date(pedido.createdAt) >= inicio;
+  return inicio === null || new Date(pedido.createdAt) >= inicio;
 }
 
 function AdminPedidos() {
@@ -90,22 +87,21 @@ function AdminPedidos() {
     if (idAbierto === id) {
       setIdAbierto('');
       setDetalle(null);
-      return;
-    }
+    } else {
+      setError('');
+      setIdAbierto(id);
+      setDetalle(null);
+      setCargandoDetalle(true);
 
-    setError('');
-    setIdAbierto(id);
-    setDetalle(null);
-    setCargandoDetalle(true);
-
-    try {
-      const datos = await peticionConSesion('/admin/' + id, 'GET');
-      setDetalle(datos);
-    } catch (fallo) {
-      setError(fallo.message);
-      setIdAbierto('');
-    } finally {
-      setCargandoDetalle(false);
+      try {
+        const datos = await peticionConSesion('/admin/' + id, 'GET');
+        setDetalle(datos);
+      } catch (fallo) {
+        setError(fallo.message);
+        setIdAbierto('');
+      } finally {
+        setCargandoDetalle(false);
+      }
     }
   }
 
@@ -219,4 +215,4 @@ function AdminPedidos() {
   );
 }
 
-export default AdminPedidos;
+export default AdminPedidos;

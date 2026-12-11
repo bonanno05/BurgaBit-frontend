@@ -44,19 +44,14 @@ function Cocina() {
       // Se le pasa una función a setDatos: React le da la lista más nueva. Así, si se tocaron
       // dos pedidos seguidos, el segundo cambio no pisa al primero.
       carga.setDatos(function (anteriores) {
+        let nuevaLista;
         if (nuevoEstado === 'Entregada' || nuevoEstado === 'Cancelado') {
           // Ya no está activo: sale de la lista de la cocina.
-          return anteriores.filter(function (pedido) {
-            return pedido._id !== id;
-          });
+          nuevaLista = anteriores.filter(function (pedido) { return pedido._id !== id; });
+        } else {
+          nuevaLista = anteriores.map(function (pedido) { return (pedido._id === id) ? { ...pedido, estado: nuevoEstado } : pedido; });
         }
-        // Sigue activo: se cambia solo el estado, para no perder los datos del cliente.
-        return anteriores.map(function (pedido) {
-          if (pedido._id === id) {
-            return { ...pedido, estado: nuevoEstado };
-          }
-          return pedido;
-        });
+        return nuevaLista;
       });
     } catch (fallo) {
       setError(fallo.message);
@@ -73,66 +68,64 @@ function Cocina() {
     const motivo = window.prompt('¿Por qué se cancela el pedido?');
 
     // null: el cocinero tocó "Cancelar" en la ventanita.
-    if (motivo === null) {
-      return;
+    if (motivo !== null) {
+      if (motivo.trim() === '') {
+        setError('Para cancelar un pedido tenés que escribir el motivo.');
+      } else {
+        cambiarEstado(pedido._id, { estado: 'Cancelado', motivoCancelacion: motivo.trim() });
+      }
     }
-    if (motivo.trim() === '') {
-      setError('Para cancelar un pedido tenés que escribir el motivo.');
-      return;
-    }
-
-    cambiarEstado(pedido._id, { estado: 'Cancelado', motivoCancelacion: motivo.trim() });
   }
 
+  let pantalla;
   if (carga.cargando) {
-    return <Cargando texto="Cargando los pedidos…" />;
-  }
+    pantalla = <Cargando texto="Cargando los pedidos…" />;
+  } else if (carga.error !== '') {
+    pantalla = <ErrorConReintento mensaje={carga.error} />;
+  } else {
+    pantalla = (
+      <div className="cocina">
+        <h2>Pedidos de cocina</h2>
 
-  // Si no se pudo traer la lista, se muestra el error solo (y no "No hay pedidos para preparar").
-  if (carga.error !== '') {
-    return <ErrorConReintento mensaje={carga.error} />;
-  }
+        <button type="button" onClick={actualizar} disabled={actualizando}>
+          {actualizando ? 'Actualizando…' : 'Actualizar'}
+        </button>
+        {actualizando && <AvisoDemora />}
 
-  return (
-    <div className="cocina">
-      <h2>Pedidos de cocina</h2>
+        {error !== '' && <p className="error">{error}</p>}
 
-      <button type="button" onClick={actualizar} disabled={actualizando}>
-        {actualizando ? 'Actualizando…' : 'Actualizar'}
-      </button>
-      {actualizando && <AvisoDemora />}
+        {pedidos.length === 0 && <p>No hay pedidos para preparar.</p>}
 
-      {error !== '' && <p className="error">{error}</p>}
+        {pedidos.map(function (pedido) {
+          const ocupado = idCambiando === pedido._id;
+          const sePuedeCancelar = pedido.estado === 'Pendiente' || pedido.estado === 'En preparación';
 
-      {pedidos.length === 0 && <p>No hay pedidos para preparar.</p>}
+          return (
+            <TarjetaPedido key={pedido._id} pedido={pedido}>
+              {pedido.cliente !== null && (
+                <p>
+                  Cliente: {pedido.cliente.nombre} {pedido.cliente.apellido}
+                </p>
+              )}
 
-      {pedidos.map(function (pedido) {
-        const ocupado = idCambiando === pedido._id;
-        const sePuedeCancelar = pedido.estado === 'Pendiente' || pedido.estado === 'En preparación';
-
-        return (
-          <TarjetaPedido key={pedido._id} pedido={pedido}>
-            {pedido.cliente !== null && (
-              <p>
-                Cliente: {pedido.cliente.nombre} {pedido.cliente.apellido}
-              </p>
-            )}
-
-            <button type="button" onClick={function () { avanzar(pedido); }} disabled={ocupado}>
-              Pasar a: {SIGUIENTE_ESTADO[pedido.estado]}
-            </button>
-
-            {sePuedeCancelar && (
-              <button type="button" className="boton-peligro" onClick={function () { cancelar(pedido); }} disabled={ocupado}>
-                Cancelar pedido
+              <button type="button" onClick={function () { avanzar(pedido); }} disabled={ocupado}>
+                Pasar a: {SIGUIENTE_ESTADO[pedido.estado]}
               </button>
-            )}
-            {ocupado && <AvisoDemora />}
-          </TarjetaPedido>
-        );
-      })}
-    </div>
-  );
+
+              {sePuedeCancelar && (
+                <button type="button" className="boton-peligro" onClick={function () { cancelar(pedido); }} disabled={ocupado}>
+                  Cancelar pedido
+                </button>
+              )}
+              {ocupado && <AvisoDemora />}
+            </TarjetaPedido>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return pantalla;
 }
 
 export default Cocina;
