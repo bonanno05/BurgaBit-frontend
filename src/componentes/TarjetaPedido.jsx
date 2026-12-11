@@ -17,15 +17,15 @@ const CLASE_POR_ESTADO = {
 // Busca en el historial del pedido el motivo con el que se canceló.
 // Devuelve '' si no hay historial o si no tiene motivo.
 function motivoDeCancelacion(pedido) {
-  if (pedido.historialEstados === undefined) {
-    return '';
-  }
-  for (const cambio of pedido.historialEstados) {
-    if (cambio.estado === 'Cancelado' && cambio.motivo) {
-      return cambio.motivo;
+  let motivo = '';
+  if (pedido.historialEstados !== undefined) {
+    for (const cambio of pedido.historialEstados) {
+      if (motivo === '' && cambio.estado === 'Cancelado' && cambio.motivo) {
+        motivo = cambio.motivo;
+      }
     }
   }
-  return '';
+  return motivo;
 }
 
 function TarjetaPedido(props) {

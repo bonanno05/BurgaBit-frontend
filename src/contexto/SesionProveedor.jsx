@@ -6,46 +6,32 @@ const ROLES_VALIDOS = ['cliente', 'cocinero', 'administrador'];
 // Lee la parte del medio del JWT (los datos) y la convierte en objeto
 // No verifica la firma: eso solo lo puede hacer el backend, que tiene el secreto
 function leerDatosDelToken(token) {
+  let datosToken = null;
   try {
     const partes = token.split('.');
     const datosEnBase64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
     const datosEnTexto = atob(datosEnBase64);
-    return JSON.parse(datosEnTexto);
+    datosToken = JSON.parse(datosEnTexto);
   } catch {
-    return null;
+    // si el token está roto o modificado, queda en null
   }
+  return datosToken;
 }
 
 // Al arrancar la app, devuelve el token guardado solo si existe, no venció y tiene un rol conocido
 function buscarTokenGuardado() {
   const token = localStorage.getItem('token');
-
-  if (token === null) {
-    return null;
+  let resultado = null;
+  if (token !== null) {
+    resultado = token;
+    const datos = leerDatosDelToken(token);
+    const ahoraEnSegundos = Date.now() / 1000;
+    if (datos === null || datos.exp < ahoraEnSegundos || ROLES_VALIDOS.includes(datos.rol) === false) {
+      localStorage.removeItem('token');
+      resultado = null;
+    } 
   }
-
-  const datos = leerDatosDelToken(token);
-
-  if (datos === null) {
-    localStorage.removeItem('token');
-    return null;
-  }
-
-  const ahoraEnSegundos = Date.now() / 1000;
-
-  if (datos.exp < ahoraEnSegundos) {
-    localStorage.removeItem('token');
-    return null;
-  }
-
-
-  // Un rol que no existe solo puede venir de un token modificado a mano y no sirve
-  if (ROLES_VALIDOS.includes(datos.rol) === false) {
-    localStorage.removeItem('token');
-    return null;
-  }
-
-  return token;
+  return resultado;
 }
 
 export function SesionProveedor(props) {

@@ -1,13 +1,12 @@
 // Pantalla a la que va cada rol después de loguearse
 export function inicioSegunRol(rol) {
+  let ruta = '/bienvenida';
   if (rol === 'cliente') {
-    return '/armar';
+    ruta = '/armar';
+  } else if (rol === 'cocinero') {
+    ruta = '/cocina';
+  } else if (rol === 'administrador') {
+    ruta = '/admin';
   }
-  if (rol === 'cocinero') {
-    return '/cocina';
-  }
-  if (rol === 'administrador') {
-    return '/admin';
-  }
-  return '/bienvenida';
+  return ruta;
 }
