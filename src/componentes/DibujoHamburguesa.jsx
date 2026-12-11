@@ -49,14 +49,15 @@ const ORDEN = ['panceta', 'huevo', 'lechuga', 'pepino', 'tomate', 'cebolla'];
 
 function tipoDeCapa(nombre) {
   const nombreEnMinuscula = nombre.toLowerCase();
+  let capa = null;
   for (const grupo of PALABRAS_POR_CAPA) {
     for (const palabra of grupo.palabras) {
-      if (nombreEnMinuscula.includes(palabra)) {
-        return grupo.tipo;
+      if (capa === null && nombreEnMinuscula.includes(palabra)) {
+        capa = grupo.tipo;
       }
     }
   }
-  return null;
+  return capa;
 }
 
 // Devuelve la lista de capas a dibujar, de abajo hacia arriba.
@@ -76,10 +77,11 @@ function armarCapas(ingredientes) {
   }
 
   function cantidadDe(tipo) {
-    if (cantidadPorTipo[tipo] === undefined) {
-      return 0;
+    let cantidad = 0;
+    if (cantidadPorTipo[tipo] !== undefined) {
+      cantidad = cantidadPorTipo[tipo];
     }
-    return cantidadPorTipo[tipo];
+    return cantidad;
   }
 
   const capas = [];
